@@ -316,3 +316,9 @@
   align-items: center;
   gap: 5px;
 }
+
+.medium-chooser {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}

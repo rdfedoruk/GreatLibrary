@@ -50,6 +50,9 @@ Nothing queued.
 - From "Regenerate thumbnail": it always draws a plain title card (a real
   picture the link had is lost), doesn't revisit the link, and has no undo.
 
+- From guessing the medium from the link: only YouTube (Video),
+  ServiceNow Community (Article) and GitHub (Repo) are recognised;
+  LinkedIn isn't guessed, and choosing a medium isn't required.
 - From published dates: nobody can fix a wrong or missing date by hand,
   the feed is still ordered by when entries were added (not published),
   and an entry with no known date shows none.
