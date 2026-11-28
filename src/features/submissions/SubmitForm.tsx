@@ -4,7 +4,13 @@ import {
   createUnclaimedProfile,
   type PickedProfile,
 } from '../profiles'
-import { TagPicker, tagSubmission, type Tag } from '../tags'
+import {
+  MediumChooser,
+  TagPicker,
+  guessMedium,
+  tagSubmission,
+  type Tag,
+} from '../tags'
 import { attributeProfile, createSubmission } from './api'
 import './submissions.css'
 
@@ -59,6 +65,22 @@ export function SubmitForm({ onSubmitted, onClose }: SubmitFormProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // A medium guessed from the link goes in as a tag the person can remove.
+  // Editing the link swaps the guess, but never touches a medium they chose.
+  const changeUrl = (next: string) => {
+    setUrl(next)
+    const guess = guessMedium(next)
+    setTags((prev) => {
+      const kept = prev.filter((t) => !t.id.startsWith('guess:'))
+      if (!guess || kept.some((t) => t.type === 'medium')) return kept
+      return [
+        ...kept,
+        { id: `guess:${guess.toLowerCase()}`, name: guess, type: 'medium', status: 'approved' },
+      ]
+    })
+  }
+  const hasMedium = tags.some((t) => t.type === 'medium')
+
   const reset = () => {
     setUrl('')
     setProfiles([])
@@ -102,7 +124,7 @@ export function SubmitForm({ onSubmitted, onClose }: SubmitFormProps) {
         <input
           type="url"
           value={url}
-          onChange={(e) => setUrl(e.target.value)}
+          onChange={(e) => changeUrl(e.target.value)}
           placeholder="https://…"
           required
         />
@@ -115,6 +137,12 @@ export function SubmitForm({ onSubmitted, onClose }: SubmitFormProps) {
         <span className="submit-field-label">Tags</span>
         <TagPicker picked={tags} onChange={setTags} />
       </div>
+      {validUrl(url.trim()) && !hasMedium && (
+        <div className="submit-field">
+          <span className="submit-field-label">Medium</span>
+          <MediumChooser onPick={(tag) => setTags([...tags, tag])} />
+        </div>
+      )}
       {error && <p className="submit-error">{error}</p>}
       <div className="submit-actions">
         <button type="submit" disabled={busy}>
