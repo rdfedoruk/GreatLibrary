@@ -87,24 +87,38 @@ a.profile-chip:hover {
   gap: 10px;
 }
 
+/* Fixed column widths, so every row's controls line up down the page. */
 .suggested-profile {
   background: var(--surface);
-  border-radius: 12px;
-  padding: 12px 16px;
-}
-
-.suggested-profile-head {
-  display: flex;
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: 96px 180px 270px 240px 100px minmax(0, 1fr) 40px;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+}
+
+.suggested-profile-chip {
+  min-width: 0;
+}
+
+.suggested-profile-chip .profile-chip {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.suggested-profile-rename {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
 }
 
 .suggested-profile-merge {
   position: relative;
-  flex: 1;
-  min-width: 200px;
-  max-width: 320px;
 }
 
 .suggested-profile-merge input {
@@ -152,13 +166,20 @@ a.profile-chip:hover {
 }
 
 .suggested-profile-credits {
-  margin: 8px 0 0;
-  padding-left: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   font-size: 14px;
+  min-width: 0;
+}
+
+.suggested-profile-credits li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .suggested-profile-credits.none {
-  padding-left: 0;
   color: var(--muted);
 }
 
@@ -167,7 +188,8 @@ a.profile-chip:hover {
 }
 
 .suggested-profile-name {
-  width: 200px;
+  flex: 1;
+  min-width: 0;
   padding: 6px 10px;
   background: var(--bg);
 }
@@ -274,4 +296,22 @@ a.profile-chip:hover {
   color: var(--muted);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+}
+
+/* Too narrow for one line: let the row wrap instead. */
+@media (max-width: 1100px) {
+  .suggested-profile {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .suggested-profile-credits {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .suggested-profile-merge {
+    flex: 1;
+    min-width: 200px;
+  }
 }
