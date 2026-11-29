@@ -131,6 +131,9 @@ Who actually made a submission's content — many-to-many (replaces the interim 
 ### profile_credit_counts (view)
 Read-only count of how many entries each profile is credited on, for the leaderboards (migration `20261129000020`). Leaves out merged-away duplicates and profiles credited on nothing. Obeys the same read rules as `profiles` and `submission_attributions`, so it grants nothing new.
 
+### submission_bounties (view)
+Read-only, one row per entry, saying which Bounties tabs it belongs on (migration `20261129000021`): `no_approved_tag` / `no_tag` (topic tags, approved only or any), `no_approved_version` / `no_version`, and `no_credit`. Medium tags count for none. Lets the Bounties page ask for twenty at a time and for counts, instead of loading every entry. Obeys the read rules of the tables under it, so it grants nothing new.
+
 ### votes
 **Resolved (2026-07-17): upvote/downvote net score** (not star rating, not upvote-only). One vote per profile per submission; `value` is +1 or -1, displayed as a net score. The downvote doubles as a light "wrong/outdated" quality signal alongside moderation.
 

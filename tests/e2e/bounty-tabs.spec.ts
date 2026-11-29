@@ -31,6 +31,19 @@ test.describe('bounty tabs', () => {
   const cardFor = (page: Page, text: string) =>
     page.locator('.submission-card').filter({ hasText: text })
 
+  // The list loads twenty at a time, and tests running alongside add entries
+  // of their own, so a fresh entry can sit past the first load.
+  const scrollTo = async (page: Page, text: string) => {
+    const card = cardFor(page, text)
+    const cards = page.locator('.submission-card')
+    await expect(cards.first()).toBeVisible()
+    for (let i = 0; i < 10 && (await card.count()) === 0; i++) {
+      await cards.last().scrollIntoViewIfNeeded()
+      await page.waitForTimeout(300)
+    }
+    return card
+  }
+
   test('a tagged entry stays on Untagged until you leave the tab', async ({ page }) => {
     const member = await signIn(page)
     const entry = `Build an agent for HRSD ${stamp}`
@@ -39,7 +52,7 @@ test.describe('bounty tabs', () => {
     await tagSubmission(id, 'Video')
 
     await page.goto('/bounties#untagged')
-    const card = cardFor(page, entry)
+    const card = await scrollTo(page, entry)
     await expect(card).toBeVisible()
 
     await card.getByRole('button', { name: `Suggest tags for ${entry}` }).click()
@@ -69,7 +82,7 @@ test.describe('bounty tabs', () => {
     const name = `Igni Bugnostroclumbasaur ${stamp}`
 
     await page.goto('/bounties#unattributed')
-    const card = cardFor(page, entry)
+    const card = await scrollTo(page, entry)
     await expect(card).toBeVisible()
 
     await card.getByRole('button', { name: 'Edit people and organizations' }).click()
@@ -84,6 +97,34 @@ test.describe('bounty tabs', () => {
     await page.getByRole('tab', { name: /Unattributed/ }).click()
     await expect(page.getByText('Loading the library…')).toHaveCount(0)
     await expect(cardFor(page, entry)).toHaveCount(0)
+  })
+
+  test('loads twenty at a time, with the full count on the tab', async ({ page }) => {
+    const member = await signIn(page)
+    // Enough uncredited entries for a second load, whatever else is in the
+    // test project. Dated long ago so they sit at the bottom of every list,
+    // rather than pushing other tests' fresh entries past the first load.
+    for (let i = 0; i < 21; i++) {
+      const id = await seedSubmission(member.profileId, `Uncredited scroll ${stamp} #${i}`)
+      await admin.from('submissions').update({ created_at: '2000-01-01' }).eq('id', id)
+    }
+    await page.goto('/bounties#unattributed')
+    // Counted in the database, so more than the twenty loaded. (Not an exact
+    // number: tests running alongside add entries of their own.)
+    const tab = page.getByRole('tab', { name: /Unattributed/ })
+    await expect(tab.locator('.bounty-count')).toHaveText(/\d+/)
+    expect(Number(await tab.locator('.bounty-count').textContent())).toBeGreaterThan(20)
+
+    const cards = page.locator('.submission-card')
+    // Exactly twenty first is checked on the feed (load-more-on-scroll), which
+    // shares this loader. Here other tests are crediting the newest entries
+    // while this one runs, so a few of the first twenty can drop off as they
+    // arrive; what matters is that scrolling brings in more.
+    await expect(cards.first()).toBeVisible()
+    const first = await cards.count()
+
+    await cards.last().scrollIntoViewIfNeeded()
+    await expect(cards.nth(first)).toBeVisible()
   })
 
   test('the old tags address opens the Tags tab', async ({ page }) => {

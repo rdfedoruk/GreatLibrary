@@ -1,14 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
 import { SubmissionCard } from './SubmissionCard'
 import {
   fetchSubmissions,
   type SubmissionFilter,
   type SubmissionListItem,
 } from './api'
+import { PAGE_SIZE, useScrollPages } from './useScrollPages'
 import './submissions.css'
-
-/** How many entries each scroll-triggered load brings in. */
-const PAGE_SIZE = 20
 
 export function SubmissionList({
   currentUserId = null,
@@ -25,88 +22,29 @@ export function SubmissionList({
   // entry per row.
   grid?: boolean
 }) {
-  const [items, setItems] = useState<SubmissionListItem[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [hasMore, setHasMore] = useState(false)
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [moreError, setMoreError] = useState<string | null>(null)
-  const sentinel = useRef<HTMLDivElement>(null)
-  // Bumped whenever the list starts over, so a slice that arrives after the
-  // filter changed is dropped instead of tacked onto the wrong list.
-  const generation = useRef(0)
-
-  // An array is a new object every render; its contents, joined, are not.
-  const tagKey = filter?.taggedWith?.join()
-
-  // The first slice. Starts the list over whenever what it shows changes.
-  useEffect(() => {
-    const gen = ++generation.current
-    setItems(null)
-    setError(null)
-    setMoreError(null)
-    setHasMore(false)
-    setLoadingMore(false)
-    fetchSubmissions(currentUserId, filter, { offset: 0, limit: PAGE_SIZE })
-      .then((data) => {
-        if (gen !== generation.current) return
-        setItems(data)
-        setHasMore(data.length === PAGE_SIZE)
-      })
-      .catch((err: unknown) => {
-        if (gen === generation.current) {
-          setError(err instanceof Error ? err.message : String(err))
-        }
-      })
-    // Filter fields are listed one by one because the filter object itself is
-    // rebuilt on every render. A new field added to SubmissionFilter must be
-    // added here too, or it will look like it works and quietly not refetch.
-  }, [
+  // Starts the list over whenever what it shows changes. Filter fields are
+  // listed one by one because the filter object itself is rebuilt on every
+  // render. A new field added to SubmissionFilter must be added here too, or
+  // it will look like it works and quietly not refetch.
+  const resetKey = JSON.stringify([
     currentUserId,
     refreshKey,
     filter?.submittedBy,
     filter?.attributedTo,
-    tagKey,
+    filter?.taggedWith,
     filter?.text,
   ])
-
-  // Each later slice, fetched when the bottom of the list comes within a
-  // screen or so of view.
-  useEffect(() => {
-    const target = sentinel.current
-    if (!target || !items || !hasMore || loadingMore || moreError) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0].isIntersecting) return
-        observer.disconnect()
-        const gen = generation.current
-        setLoadingMore(true)
-        fetchSubmissions(currentUserId, filter, {
-          offset: items.length,
+  const { items, error, loadingMore, moreError, retryMore, sentinel } =
+    useScrollPages<SubmissionListItem>(
+      async (shown) => {
+        const items = await fetchSubmissions(currentUserId, filter, {
+          offset: shown.length,
           limit: PAGE_SIZE,
         })
-          .then((data) => {
-            if (gen !== generation.current) return
-            // An entry submitted since the first slice shifts everything
-            // down one, so the next slice can repeat the last entry shown.
-            const seen = new Set(items.map((i) => i.id))
-            setItems([...items, ...data.filter((d) => !seen.has(d.id))])
-            setHasMore(data.length === PAGE_SIZE)
-          })
-          .catch((err: unknown) => {
-            if (gen === generation.current) {
-              setMoreError(err instanceof Error ? err.message : String(err))
-            }
-          })
-          .finally(() => {
-            if (gen === generation.current) setLoadingMore(false)
-          })
+        return { items, more: items.length === PAGE_SIZE }
       },
-      { rootMargin: '800px 0px' },
+      resetKey,
     )
-    observer.observe(target)
-    return () => observer.disconnect()
-  }, [items, hasMore, loadingMore, moreError, currentUserId, filter])
 
   if (error) {
     return <p className="submission-status">Couldn’t load the library: {error}</p>
@@ -135,7 +73,7 @@ export function SubmissionList({
       {moreError && (
         <p className="submission-status">
           Couldn’t load more: {moreError}{' '}
-          <button type="button" onClick={() => setMoreError(null)}>
+          <button type="button" onClick={retryMore}>
             Try again
           </button>
         </p>

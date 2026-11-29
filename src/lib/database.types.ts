@@ -579,6 +579,18 @@ export type Database = {
         }
         Relationships: []
       }
+      submission_bounties: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          no_approved_tag: boolean | null
+          no_approved_version: boolean | null
+          no_credit: boolean | null
+          no_tag: boolean | null
+          no_version: boolean | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       approve_profile: { Args: { p_id: string }; Returns: undefined }
