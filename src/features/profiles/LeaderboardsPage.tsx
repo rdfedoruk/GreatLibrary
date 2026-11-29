@@ -37,9 +37,9 @@ function Leaderboard({ type, title }: { type: ProfileType; title: string }) {
       {rows?.length === 0 && <p className="profile-status">Nobody is credited yet.</p>}
       {rows && rows.length > 0 && (
         <ol>
-          {rows.map((row) => {
-            // Equal counts share a rank: 1, 2, 2, 4.
-            const rank = rows.findIndex((r) => r.entries === row.entries) + 1
+          {rows.map((row, i) => {
+            // Plain 1, 2, 3: ties come in name order, each with its own number.
+            const rank = i + 1
             return (
               <li key={row.id}>
                 <span className="leaderboard-rank">{rank}</span>

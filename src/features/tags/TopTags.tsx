@@ -41,10 +41,10 @@ export function TopTags({ limit = 25 }: { limit?: number }) {
       {rows?.length === 0 && <p className="profile-status">No entries are tagged yet.</p>}
       {rows && rows.length > 0 && (
         <ol>
-          {rows.map((row) => (
+          {rows.map((row, i) => (
             <li key={row.id}>
               <span className="leaderboard-rank">
-                {rows.findIndex((r) => r.uses === row.uses) + 1}
+                {i + 1}
               </span>
               <span className={`tag ${row.status}`}>
                 <Link
