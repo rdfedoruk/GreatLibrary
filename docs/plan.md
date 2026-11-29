@@ -53,6 +53,9 @@ Nothing queued.
 - From guessing the medium from the link: only YouTube (Video),
   ServiceNow Community (Article) and GitHub (Repo) are recognised;
   LinkedIn isn't guessed, and choosing a medium isn't required.
+- From leaderboards: top 10 only, counted over all time (no "this month"),
+  by number of entries credited (votes don't count), and names still
+  waiting for approval are included.
 - From published dates: nobody can fix a wrong or missing date by hand,
   the feed is still ordered by when entries were added (not published),
   and an entry with no known date shows none.

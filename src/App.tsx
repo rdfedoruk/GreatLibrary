@@ -19,7 +19,7 @@ import {
   CurationPage,
   SubmitForm,
 } from './features/submissions'
-import { ProfilePage } from './features/profiles'
+import { LeaderboardsPage, ProfilePage } from './features/profiles'
 import { fetchTags, tagSlug, type Tag, type TagWithUses } from './features/tags'
 import { FeedSearch } from './features/search'
 import { PrivacyPage } from './features/privacy'
@@ -252,6 +252,7 @@ function App() {
           </button>
         )}
         <NavLink to="/bounties">Curation Bounties</NavLink>
+        <NavLink to="/leaderboards">Leaderboards</NavLink>
       </nav>
 
       <Routes>
@@ -290,6 +291,7 @@ function App() {
           path="/profile/:slug"
           element={<ProfilePage currentUserId={session?.user.id ?? null} />}
         />
+        <Route path="/leaderboards" element={<LeaderboardsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
       </Routes>
 

@@ -214,3 +214,37 @@ export async function renameSuggestedProfile(
   })
   if (error) throw new Error(error.message)
 }
+
+export interface LeaderboardRow {
+  id: string
+  display_name: string
+  slug: string
+  status: ProfileStatus
+  /** How many entries this profile is credited on. */
+  entries: number
+}
+
+/**
+ * The most-credited people or entities, most entries first, ties in name
+ * order. Counted in the database (profile_credit_counts), not the browser.
+ */
+export async function fetchLeaderboard(
+  type: ProfileType,
+  limit = 10,
+): Promise<LeaderboardRow[]> {
+  const { data, error } = await supabase
+    .from('profile_credit_counts')
+    .select('id, display_name, slug, status, entries')
+    .eq('type', type)
+    .order('entries', { ascending: false })
+    .order('display_name')
+    .limit(limit)
+  if (error) throw new Error(error.message)
+  return data.map((row) => ({
+    id: row.id!,
+    display_name: row.display_name!,
+    slug: row.slug!,
+    status: row.status as ProfileStatus,
+    entries: row.entries ?? 0,
+  }))
+}
