@@ -54,4 +54,49 @@ test.describe('leaderboards', () => {
     await firstPerson.getByRole('link', { name: person }).click()
     await expect(page).toHaveURL(/\/profile\//)
   })
+
+  test('the busiest topic tag tops Top 25 Tags and opens the feed', async ({ page }) => {
+    const stamp = crypto.randomUUID().slice(0, 8)
+    const name = `Busiest Tag ${stamp}`
+    const { data: tag, error } = await admin
+      .from('tags')
+      .insert({ name, type: 'general', status: 'approved' })
+      .select('id')
+      .single()
+    if (error) throw error
+
+    // One more use than the busiest topic tag already has.
+    const { data: uses } = await admin
+      .from('tags')
+      .select('submission_tags ( count )')
+      .eq('type', 'general')
+    const count =
+      Math.max(
+        0,
+        ...(uses as { submission_tags: { count: number }[] }[]).map(
+          (r) => r.submission_tags[0]?.count ?? 0,
+        ),
+      ) + 1
+    const owner = await seedProfile(`Tag Leader ${stamp}`)
+    for (let i = 0; i < count; i++) {
+      const id = await seedSubmission(owner, `Tag leaderboard entry ${stamp} ${i}`)
+      await admin.from('submission_tags').insert({ submission_id: id, tag_id: tag.id })
+    }
+
+    try {
+      await page.goto('/leaderboards')
+      const list = page.getByRole('region', { name: 'Top 25 Tags' })
+      const first = list.getByRole('listitem').first()
+      await expect(first).toContainText(name)
+      await expect(first).toContainText(`${count} entries`)
+      // Medium tags stay off it, however many entries carry them.
+      await expect(list.getByRole('link', { name: 'Video', exact: true })).toHaveCount(0)
+      await expect(list.getByRole('listitem')).toHaveCount(25)
+
+      await first.getByRole('link', { name }).click()
+      await expect(page).toHaveURL(/\/\?tag=busiest-tag-/)
+    } finally {
+      await admin.from('tags').delete().eq('id', tag.id)
+    }
+  })
 })

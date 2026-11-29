@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { TopTags } from '../tags'
 import { fetchLeaderboard, type LeaderboardRow, type ProfileType } from './api'
 import './profiles.css'
 
-/** Who is credited on the most entries: people in one list, entities in another. */
+/** Who is credited on the most entries (people and entities apart), and the busiest tags. */
 export function LeaderboardsPage() {
   return (
     <div className="leaderboards">
       <Leaderboard type="person" title="Top Contributing People" />
       <Leaderboard type="entity" title="Top Contributing Entities" />
+      <TopTags />
     </div>
   )
 }
