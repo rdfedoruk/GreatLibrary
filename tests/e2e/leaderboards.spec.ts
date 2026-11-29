@@ -92,6 +92,10 @@ test.describe('leaderboards', () => {
       // Medium tags stay off it, however many entries carry them.
       await expect(list.getByRole('link', { name: 'Video', exact: true })).toHaveCount(0)
       await expect(list.getByRole('listitem')).toHaveCount(25)
+      // Ties still get their own number: 1 to 25, no repeats.
+      await expect(list.locator('.leaderboard-rank')).toHaveText(
+        Array.from({ length: 25 }, (_, i) => String(i + 1)),
+      )
 
       await first.getByRole('link', { name }).click()
       await expect(page).toHaveURL(/\/\?tag=busiest-tag-/)
