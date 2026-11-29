@@ -107,6 +107,13 @@ export type Database = {
             foreignKeyName: "claims_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: false
+            referencedRelation: "profile_credit_counts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "claims_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -152,6 +159,13 @@ export type Database = {
             foreignKeyName: "comments_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "profile_credit_counts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -178,7 +192,21 @@ export type Database = {
             foreignKeyName: "entity_members_entity_id_fkey"
             columns: ["entity_id"]
             isOneToOne: false
+            referencedRelation: "profile_credit_counts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entity_members_entity_id_fkey"
+            columns: ["entity_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entity_members_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "profile_credit_counts"
             referencedColumns: ["id"]
           },
           {
@@ -219,6 +247,13 @@ export type Database = {
           verified_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "profile_identities_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profile_credit_counts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "profile_identities_profile_id_fkey"
             columns: ["profile_id"]
@@ -264,6 +299,13 @@ export type Database = {
             foreignKeyName: "profiles_merged_into_fkey"
             columns: ["merged_into"]
             isOneToOne: false
+            referencedRelation: "profile_credit_counts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_merged_into_fkey"
+            columns: ["merged_into"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -305,6 +347,13 @@ export type Database = {
             foreignKeyName: "removal_requests_profile_id_fkey"
             columns: ["profile_id"]
             isOneToOne: false
+            referencedRelation: "profile_credit_counts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "removal_requests_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -334,6 +383,13 @@ export type Database = {
           submission_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "submission_attributions_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profile_credit_counts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "submission_attributions_profile_id_fkey"
             columns: ["profile_id"]
@@ -393,8 +449,8 @@ export type Database = {
           thumbnail_rubric: string | null
           thumbnail_strategy: string | null
           title: string | null
-          url: string
           updated_on: string | null
+          url: string
         }
         Insert: {
           created_at?: string
@@ -408,8 +464,8 @@ export type Database = {
           thumbnail_rubric?: string | null
           thumbnail_strategy?: string | null
           title?: string | null
-          url: string
           updated_on?: string | null
+          url: string
         }
         Update: {
           created_at?: string
@@ -423,10 +479,17 @@ export type Database = {
           thumbnail_rubric?: string | null
           thumbnail_strategy?: string | null
           title?: string | null
-          url?: string
           updated_on?: string | null
+          url?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "submissions_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "profile_credit_counts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "submissions_submitted_by_fkey"
             columns: ["submitted_by"]
@@ -491,6 +554,13 @@ export type Database = {
             foreignKeyName: "votes_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "profile_credit_counts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -498,7 +568,17 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      profile_credit_counts: {
+        Row: {
+          display_name: string | null
+          entries: number | null
+          id: string | null
+          slug: string | null
+          status: string | null
+          type: Database["public"]["Enums"]["profile_type"] | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       approve_profile: { Args: { p_id: string }; Returns: undefined }

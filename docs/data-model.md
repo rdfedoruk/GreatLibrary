@@ -128,6 +128,9 @@ Who actually made a submission's content — many-to-many (replaces the interim 
 
 **Who can write one.** Since migration `20261117000015`, any signed-in account can add or remove any credit on any entry ("everyone signed in is an admin for now"). The narrower rules below are still in place underneath, for when roles arrive. Originally: the submitter of that submission, or a profile attributing *itself* (which additionally requires a verified identity, and is unreachable today — nothing in the app can grant verification). Rows can be deleted by the submitter of the submission, added 2026-08-10 so a mistyped credit isn't permanent. That delete rule is deliberately as wide as the insert rule, which means a submitter can also strip a self-attribution someone else added — worth revisiting when self-attribution gets a UI.
 
+### profile_credit_counts (view)
+Read-only count of how many entries each profile is credited on, for the leaderboards (migration `20261129000020`). Leaves out merged-away duplicates and profiles credited on nothing. Obeys the same read rules as `profiles` and `submission_attributions`, so it grants nothing new.
+
 ### votes
 **Resolved (2026-07-17): upvote/downvote net score** (not star rating, not upvote-only). One vote per profile per submission; `value` is +1 or -1, displayed as a net score. The downvote doubles as a light "wrong/outdated" quality signal alongside moderation.
 
