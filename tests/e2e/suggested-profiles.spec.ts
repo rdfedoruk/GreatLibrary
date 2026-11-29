@@ -118,6 +118,24 @@ test.describe('suggested profiles', () => {
     await expect(page.locator('.profile-type-chip')).toHaveText('Entity')
   })
 
+  test('Approve sits in the same place on every row, however long the name', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 })
+    const member = await signIn(page)
+    const submissionId = await seedSubmission(member.profileId, 'A short one')
+    const short = unique('Al')
+    const long = unique('Bartholomew Maximilian Featherstonehaugh-Smythe')
+
+    await suggestCredit(page, submissionId, short)
+    await suggestCredit(page, submissionId, long)
+
+    await page.goto('/bounties#profiles')
+    const shortBox = await rowFor(page, short).getByRole('button', { name: 'Approve' }).boundingBox()
+    const longBox = await rowFor(page, long).getByRole('button', { name: 'Approve' }).boundingBox()
+    expect(shortBox?.x).toBe(longBox?.x)
+    expect(shortBox?.width).toBe(longBox?.width)
+    await page.screenshot({ path: 'test-results/suggested-profiles-layout.png' })
+  })
+
   test('a suggestion can be deleted, taking it off its entry', async ({ page }) => {
     const member = await signIn(page)
     const submissionId = await seedSubmission(member.profileId, 'A video of nothing much')

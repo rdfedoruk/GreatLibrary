@@ -63,11 +63,23 @@ function SuggestedProfileRow({
   }
 
   return (
+    // One line per name, in fixed columns, with Approve first: it sits in the
+    // same place on every row, and after an approval the next name moves up
+    // under the pointer.
     <li className="suggested-profile" aria-label={profile.display_name}>
-      <div className="suggested-profile-head">
+      <button
+        type="button"
+        className="suggested-profile-approve"
+        onClick={() => act(() => approveProfile(profile.id))}
+      >
+        Approve
+      </button>
+      <div className="suggested-profile-chip">
         <Link className={`profile-chip suggested ${profile.type}`} to={`/profile/${profile.slug}`}>
           {profile.display_name}
         </Link>
+      </div>
+      <div className="suggested-profile-rename">
         <input
           type="text"
           className="suggested-profile-name"
@@ -83,66 +95,65 @@ function SuggestedProfileRow({
         <button type="button" className="quiet" disabled={!renamed} onClick={rename}>
           Save
         </button>
-        <select
-          className="suggested-profile-type"
-          value={profile.type}
-          aria-label={`${profile.display_name} is a`}
-          onChange={(e) =>
-            act(() => setSuggestedProfileType(profile.id, e.target.value as ProfileType))
-          }
-        >
-          <option value="person">Person</option>
-          <option value="entity">Entity</option>
-        </select>
-        <button type="button" onClick={() => act(() => approveProfile(profile.id))}>
-          Approve
-        </button>
-        <div className="suggested-profile-merge">
-          <input
-            type="text"
-            value={query}
-            autoComplete="off"
-            placeholder="Merge into…"
-            aria-label={`Merge ${profile.display_name} into`}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {trimmed.length > 0 && (
-            <ul className="suggested-profile-choices">
-              {matches.length === 0 && <li className="none">No approved profile matches</li>}
-              {matches.map((match) => (
-                <li key={match.id}>
-                  <button
-                    type="button"
-                    onClick={() => act(() => mergeProfile(profile.id, match.id))}
-                  >
-                    Merge into <span className={`profile-chip ${match.type}`}>{match.display_name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <button
-          type="button"
-          className="quiet"
-          aria-label={`Delete ${profile.display_name}`}
-          title={`Delete “${profile.display_name}”`}
-          onClick={remove}
-        >
-          🗑
-        </button>
       </div>
+      <div className="suggested-profile-merge">
+        <input
+          type="text"
+          value={query}
+          autoComplete="off"
+          placeholder="Merge into…"
+          aria-label={`Merge ${profile.display_name} into`}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {trimmed.length > 0 && (
+          <ul className="suggested-profile-choices">
+            {matches.length === 0 && <li className="none">No approved profile matches</li>}
+            {matches.map((match) => (
+              <li key={match.id}>
+                <button
+                  type="button"
+                  onClick={() => act(() => mergeProfile(profile.id, match.id))}
+                >
+                  Merge into <span className={`profile-chip ${match.type}`}>{match.display_name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <select
+        className="suggested-profile-type"
+        value={profile.type}
+        aria-label={`${profile.display_name} is a`}
+        onChange={(e) =>
+          act(() => setSuggestedProfileType(profile.id, e.target.value as ProfileType))
+        }
+      >
+        <option value="person">Person</option>
+        <option value="entity">Entity</option>
+      </select>
       {profile.credits.length > 0 ? (
         <ul className="suggested-profile-credits">
           {profile.credits.map((credit) => (
             <li key={credit.id}>
-              <Link to={`/submission/${credit.id}`}>{credit.title}</Link>
+              <Link to={`/submission/${credit.id}`} title={credit.title}>
+                {credit.title}
+              </Link>
             </li>
           ))}
         </ul>
       ) : (
         <p className="suggested-profile-credits none">Not credited on any entry.</p>
       )}
+      <button
+        type="button"
+        className="quiet"
+        aria-label={`Delete ${profile.display_name}`}
+        title={`Delete “${profile.display_name}”`}
+        onClick={remove}
+      >
+        🗑
+      </button>
     </li>
   )
 }
