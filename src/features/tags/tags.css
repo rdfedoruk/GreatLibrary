@@ -283,6 +283,11 @@
   flex: none;
 }
 
+/* Wide enough for "Unapprove", so Approve lines up across both lists. */
+.shell .tag-row button.tag-row-status {
+  width: 104px;
+}
+
 .shell .tag-row button.tag-row-delete {
   padding: 5px 8px;
   border-color: transparent;

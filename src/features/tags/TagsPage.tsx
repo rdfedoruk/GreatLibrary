@@ -86,7 +86,18 @@ function TagRow({
   }
 
   return (
+    // Approve first, as on suggested profiles: it sits in the same place on
+    // every row, and after an approval the next tag moves up under the pointer.
     <div className="tag-row">
+      <button
+        type="button"
+        className={suggested ? 'tag-row-status' : 'tag-row-status quiet'}
+        onClick={() =>
+          act(() => setTagStatus(tag.id, suggested ? 'approved' : 'suggested'))
+        }
+      >
+        {suggested ? 'Approve' : 'Unapprove'}
+      </button>
       <div className="tag-row-preview">
         <span className={`tag ${tag.status}`}>{tag.name}</span>
       </div>
@@ -141,15 +152,6 @@ function TagRow({
         ))}
       </select>
       <span className="tag-row-uses">{links(tag.uses)}</span>
-      <button
-        type="button"
-        className={suggested ? undefined : 'quiet'}
-        onClick={() =>
-          act(() => setTagStatus(tag.id, suggested ? 'approved' : 'suggested'))
-        }
-      >
-        {suggested ? 'Approve' : 'Unapprove'}
-      </button>
       <button
         type="button"
         className="quiet tag-row-delete"
