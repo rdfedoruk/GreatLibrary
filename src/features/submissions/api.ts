@@ -293,6 +293,59 @@ export async function fetchSubmission(
   return toItem(data, currentUserId)
 }
 
+/** A yes/no column of the submission_bounties view: what an entry still lacks. */
+export type BountyKind =
+  | 'no_approved_tag'
+  | 'no_tag'
+  | 'no_approved_version'
+  | 'no_version'
+  | 'no_credit'
+
+// One slice of the entries still lacking something, newest first (the same
+// order as the feed). The database picks which entries; the cards are then
+// fetched by id and put back in that order. `more` goes by how many were
+// picked, not how many cards came back: an entry deleted in between leaves a
+// short slice that isn't the end of the list.
+export async function fetchBounties(
+  currentUserId: string | null,
+  kind: BountyKind,
+  page: { offset: number; limit: number },
+): Promise<{ items: SubmissionListItem[]; more: boolean }> {
+  const { data: rows, error: idError } = await supabase
+    .from('submission_bounties')
+    .select('id')
+    .eq(kind, true)
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .range(page.offset, page.offset + page.limit - 1)
+  if (idError) throw new Error(idError.message)
+  const ids = rows.flatMap((r) => (r.id ? [r.id] : []))
+  const more = rows.length === page.limit
+  if (ids.length === 0) return { items: [], more }
+
+  const { data, error } = await supabase
+    .from('submissions')
+    .select(SELECT)
+    .in('id', ids)
+  if (error) throw new Error(error.message)
+  const byId = new Map(data.map((row) => [row.id, row]))
+  const items = ids.flatMap((id) => {
+    const row = byId.get(id)
+    return row ? [toItem(row, currentUserId)] : []
+  })
+  return { items, more }
+}
+
+// How many entries lack this, counted in the database without fetching them.
+export async function countBounties(kind: BountyKind): Promise<number> {
+  const { count, error } = await supabase
+    .from('submission_bounties')
+    .select('id', { count: 'exact', head: true })
+    .eq(kind, true)
+  if (error) throw new Error(error.message)
+  return count ?? 0
+}
+
 // Net score is summed client-side from the embedded vote rows, and the
 // current user's own vote is picked out of the same rows. Fine at current
 // scale; switch to a DB view/aggregate if lists get long or hot.

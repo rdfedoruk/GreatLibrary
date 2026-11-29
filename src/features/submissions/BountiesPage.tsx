@@ -7,7 +7,13 @@ import {
 } from '../profiles'
 import { TagsPage } from '../tags'
 import { SubmissionCard } from './SubmissionCard'
-import { fetchSubmissions, type SubmissionListItem } from './api'
+import {
+  countBounties,
+  fetchBounties,
+  type BountyKind,
+  type SubmissionListItem,
+} from './api'
+import { PAGE_SIZE, useScrollPages } from './useScrollPages'
 import './submissions.css'
 
 // Bounties tabs that list entries still missing something. The tab is kept in
@@ -18,6 +24,8 @@ interface EntryTab {
   label: string
   /** Still a bounty? `includeSuggested`: a suggested tag doesn't count yet. */
   isOpen: (item: SubmissionListItem, includeSuggested: boolean) => boolean
+  /** The same rule, as the database's column for it. */
+  kind: (includeSuggested: boolean) => BountyKind
   intro: string
   /** The checkbox for counting suggested tags, on tabs that have one. */
   toggle?: { label: string; key: string }
@@ -41,6 +49,7 @@ const TABS: EntryTab[] = [
     id: 'untagged',
     label: 'Untagged',
     isOpen: lacksTag('general'),
+    kind: (s) => (s ? 'no_approved_tag' : 'no_tag'),
     intro:
       'Entries with no approved tag yet (medium and version don’t count). Tag one below; it stays here until you leave, so you can add several.',
     toggle: {
@@ -55,6 +64,7 @@ const TABS: EntryTab[] = [
     id: 'versions',
     label: 'Unversioned',
     isOpen: lacksTag('version'),
+    kind: (s) => (s ? 'no_approved_version' : 'no_version'),
     intro:
       'The ideal is to capture the minimum version needed for this content to be applicable.',
     toggle: {
@@ -70,6 +80,7 @@ const TABS: EntryTab[] = [
     label: 'Unattributed',
     // Any credit counts, even to a name still waiting for its profile.
     isOpen: (item) => item.creators.length === 0,
+    kind: () => 'no_credit',
     intro:
       'Entries nobody is credited on. Add who made them below; a typed-in name counts even before its profile is approved.',
     empty: 'No bounties: every entry is credited to someone.',
@@ -84,9 +95,6 @@ const TAGS_TAB = 'tags'
 const stored = (tab: EntryTab) =>
   tab.toggle ? localStorage.getItem(tab.toggle.key) !== '0' : false
 
-const openOn = (items: SubmissionListItem[], tab: EntryTab) =>
-  items.filter((item) => tab.isOpen(item, stored(tab)))
-
 export function BountiesPage({
   currentUserId,
   signedIn,
@@ -100,8 +108,7 @@ export function BountiesPage({
   const onTags = hash === `#${TAGS_TAB}`
   const tab = TABS.find((t) => `#${t.id}` === hash) ?? TABS[0]
 
-  const [items, setItems] = useState<SubmissionListItem[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [counts, setCounts] = useState<Record<string, number> | null>(null)
   const [profiles, setProfiles] = useState<SuggestedProfile[] | null>(null)
   const [profilesError, setProfilesError] = useState<string | null>(null)
   // Bumped when a setting changes, so the remembered values are read again.
@@ -115,21 +122,42 @@ export function BountiesPage({
     setKeptIds(new Set())
   }
 
-  // Loaded again on every tab switch: work done on one tab (approving a tag,
-  // say) changes what the others list.
+  const includeSuggested = stored(tab)
+  const onEntries = !onProfiles && !onTags
+
+  // Twenty at a time, loaded again on every tab switch: work done on one tab
+  // (approving a tag, say) changes what the others list.
+  const { items, setItems, error, loadingMore, moreError, retryMore, sentinel } =
+    useScrollPages<SubmissionListItem>(
+      (shown) =>
+        onEntries
+          ? fetchBounties(currentUserId, tab.kind(includeSuggested), {
+              // Entries worked on this visit stay shown but have left the
+              // database's list, so they don't count toward where to resume.
+              offset: shown.filter((i) => tab.isOpen(i, includeSuggested)).length,
+              limit: PAGE_SIZE,
+            })
+          : Promise.resolve({ items: [], more: false }),
+      JSON.stringify([currentUserId, hash, includeSuggested]),
+    )
+
+  // The numbers on the tabs: counted in the database, not by loading every
+  // entry. They refresh on a tab switch or setting change, not while you work.
+  const countKinds = TABS.map((t) => t.kind(stored(t))).join()
   useEffect(() => {
     let cancelled = false
-    fetchSubmissions(currentUserId)
-      .then((data) => {
-        if (!cancelled) setItems(data)
+    Promise.all(TABS.map((t) => countBounties(t.kind(stored(t)))))
+      .then((n) => {
+        if (!cancelled) setCounts(Object.fromEntries(TABS.map((t, i) => [t.id, n[i]])))
       })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+      .catch(() => {
+        // A missing number isn't worth an error message; the list says why.
+        if (!cancelled) setCounts(null)
       })
     return () => {
       cancelled = true
     }
-  }, [currentUserId, hash])
+  }, [hash, countKinds])
 
   const loadProfiles = useCallback(
     () =>
@@ -148,7 +176,6 @@ export function BountiesPage({
     void loadProfiles()
   }, [loadProfiles, hash])
 
-  const includeSuggested = stored(tab)
   const visible = items
     ? items.filter(
         (item) => tab.isOpen(item, includeSuggested) || keptIds.has(item.id),
@@ -182,7 +209,7 @@ export function BountiesPage({
             t.id,
             t.label,
             !onProfiles && !onTags && t === tab,
-            items ? openOn(items, t).length : undefined,
+            counts?.[t.id],
           ),
         )}
         {tabButton(PROFILES_TAB, 'Profiles', onProfiles, profiles?.length)}
@@ -241,22 +268,34 @@ export function BountiesPage({
               {includeSuggested || !tab.emptyStrict ? tab.empty : tab.emptyStrict}
             </p>
           ) : (
-            <section className="submission-list" aria-label="Bounties">
-              {visible.map((item) => (
-                <SubmissionCard
-                  key={item.id}
-                  item={item}
-                  currentUserId={currentUserId}
-                  done={tab.isOpen(item, includeSuggested) ? undefined : tab.done}
-                  onTagsChanged={(tags) => change(item.id, { tags })}
-                  onCreatorsChanged={
-                    tab.credits
-                      ? (creators) => change(item.id, { creators })
-                      : undefined
-                  }
-                />
-              ))}
-            </section>
+            <>
+              <section className="submission-list" aria-label="Bounties">
+                {visible.map((item) => (
+                  <SubmissionCard
+                    key={item.id}
+                    item={item}
+                    currentUserId={currentUserId}
+                    done={tab.isOpen(item, includeSuggested) ? undefined : tab.done}
+                    onTagsChanged={(tags) => change(item.id, { tags })}
+                    onCreatorsChanged={
+                      tab.credits
+                        ? (creators) => change(item.id, { creators })
+                        : undefined
+                    }
+                  />
+                ))}
+              </section>
+              <div ref={sentinel} aria-hidden="true" />
+              {loadingMore && <p className="submission-status">Loading more…</p>}
+              {moreError && (
+                <p className="submission-status">
+                  Couldn’t load more: {moreError}{' '}
+                  <button type="button" onClick={retryMore}>
+                    Try again
+                  </button>
+                </p>
+              )}
+            </>
           )}
         </>
       )}
