@@ -56,6 +56,8 @@ Nothing queued.
 - From leaderboards: top 10 only, counted over all time (no "this month"),
   by number of entries credited (votes don't count), and names still
   waiting for approval are included.
+  Top 25 Tags counts topic tags only (not Medium or Version); it
+  loads every tag to count them, fine until tags run into the thousands.
 - From published dates: nobody can fix a wrong or missing date by hand,
   the feed is still ordered by when entries were added (not published),
   and an entry with no known date shows none.
