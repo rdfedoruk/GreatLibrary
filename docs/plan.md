@@ -60,6 +60,9 @@ Nothing queued.
   loads every tag to count them, fine until tags run into the thousands.
 - From Bounties loading twenty at a time: the numbers on the tabs refresh
   when you switch tabs, not as you work.
+- From popular tags under the search box: "popular" means the approved
+  topic tags on the most entries (top 8). Andrew wants to revisit whether
+  it should mean the tags people click most; nothing records clicks yet.
 - From published dates: nobody can fix a wrong or missing date by hand,
   the feed is still ordered by when entries were added (not published),
   and an entry with no known date shows none.

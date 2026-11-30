@@ -79,3 +79,56 @@
   background: var(--surface);
   color: var(--text);
 }
+
+/* Under the empty search box: the most-used topic tags, one click to search
+   by. They borrow the tag chip's look; `.shell` in front beats the amber
+   default for buttons. */
+.feed-popular {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -6px 0 18px;
+}
+
+.feed-popular-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.shell button.feed-popular-tag {
+  font-size: 13px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  color: var(--tag-ink);
+  background: var(--tag);
+  border: 1px solid var(--tag);
+}
+
+/* On a phone the row stays one line and scrolls sideways, so eight tags
+   don't push the feed down; each is tall enough for a thumb. */
+@media (pointer: coarse) {
+  .feed-popular {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: -16px -20px 8px 0;
+    padding: 10px 20px 10px 0;
+    scrollbar-width: none;
+  }
+
+  .feed-popular-label {
+    flex: none;
+  }
+
+  .shell button.feed-popular-tag {
+    flex: none;
+    position: relative;
+  }
+
+  /* Looks like a chip, but a thumb gets a 44px-tall target. */
+  .shell button.feed-popular-tag::after {
+    content: '';
+    position: absolute;
+    inset: -10px 0;
+  }
+}
