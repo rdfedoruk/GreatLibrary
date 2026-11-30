@@ -26,6 +26,39 @@ test.describe('the home page, signed out', () => {
     await expect(page.getByPlaceholder('you@example.com')).toHaveCount(0)
   })
 
+  // Signed out there is nothing to press, so votes read as plain text.
+  test('shows each entry’s votes as text, not buttons', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByText('Loading the library…')).toHaveCount(0, { timeout: 15000 })
+    const cards = page.locator('.submission-card')
+    test.skip((await cards.count()) === 0, 'the library has no entries')
+
+    await expect(cards.first().getByText(/^-?\d+ votes?$/)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Upvote' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Downvote' })).toHaveCount(0)
+  })
+
+  // Under the empty search box, the most-used topic tags; one click searches
+  // by it, and the row steps aside once a search is under way.
+  test('offers popular tags to search by', async ({ page }) => {
+    await page.goto('/')
+    const popular = page.getByRole('group', { name: 'Popular tags' })
+    await expect(popular).toBeVisible({ timeout: 15000 })
+
+    const chips = popular.getByRole('button')
+    expect(await chips.count()).toBeGreaterThan(0)
+    expect(await chips.count()).toBeLessThanOrEqual(8)
+
+    const name = (await chips.first().textContent())!.trim()
+    await chips.first().click()
+
+    await expect(
+      page.getByRole('button', { name: `Remove tag ${name} from the search` }),
+    ).toBeVisible()
+    await expect(page).toHaveURL(/\?tag=/)
+    await expect(popular).toHaveCount(0)
+  })
+
   test('offers no way to submit content', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('button', { name: 'Submit content' })).toHaveCount(0)

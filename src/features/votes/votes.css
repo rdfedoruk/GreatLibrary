@@ -57,3 +57,12 @@
     justify-content: center;
   }
 }
+
+/* Signed out: the score as plain text, in the same quiet voice as the
+   comment count beside it. */
+.vote-tally {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

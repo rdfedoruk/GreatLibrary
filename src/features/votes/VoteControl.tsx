@@ -41,6 +41,16 @@ export function VoteControl({
       .finally(() => setBusy(false))
   }
 
+  // Signed out there is nothing to press, so the score is shown as plain
+  // text rather than as buttons greyed out.
+  if (signedOut) {
+    return (
+      <span className="vote-tally" title="Net votes. Sign in to vote.">
+        {score} {Math.abs(score) === 1 ? 'vote' : 'votes'}
+      </span>
+    )
+  }
+
   return (
     <div className="vote-control">
       <button
@@ -48,8 +58,8 @@ export function VoteControl({
         className={`vote-btn${userVote === 1 ? ' active up' : ''}`}
         aria-label="Upvote"
         aria-pressed={userVote === 1}
-        disabled={signedOut || busy}
-        title={signedOut ? 'Sign in to vote' : 'Upvote'}
+        disabled={busy}
+        title="Upvote"
         onClick={() => apply(1)}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" className="action-icon">
@@ -64,8 +74,8 @@ export function VoteControl({
         className={`vote-btn${userVote === -1 ? ' active down' : ''}`}
         aria-label="Downvote"
         aria-pressed={userVote === -1}
-        disabled={signedOut || busy}
-        title={signedOut ? 'Sign in to vote' : 'Downvote'}
+        disabled={busy}
+        title="Downvote"
         onClick={() => apply(-1)}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" className="action-icon">
