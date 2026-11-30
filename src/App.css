@@ -29,6 +29,13 @@
   margin-bottom: 24px;
 }
 
+/* The title block gives way first, so on a phone "Sign in" stays up beside
+   the title (its panel opens leftward, on screen) instead of wrapping under it. */
+.masthead > div:first-child {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
 .masthead h1 {
   font-size: 26px;
 }
@@ -132,16 +139,36 @@
   font-size: 14px;
 }
 
-.signin-options {
+.signin-menu {
+  position: relative;
+}
+
+/* Opens under "Sign in", lined up with its right edge. */
+.signin-panel {
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(320px, calc(100vw - 40px));
   display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
 }
 
 .signin-divider {
   color: var(--muted);
   font-size: 13px;
+  text-align: center;
+}
+
+.signin-panel .email-signin {
+  flex-direction: column;
+  align-items: stretch;
 }
 
 .email-signin {

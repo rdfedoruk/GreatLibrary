@@ -85,6 +85,18 @@ export function FeedSearch({
   return (
     <div className="feed-search">
       <div className="feed-search-box">
+        <svg
+          className="feed-search-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.25"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-4-4" />
+        </svg>
         {picked.map((tag) => (
           <span key={tag.id} className={`tag ${tag.status}`}>
             {tag.name}
@@ -108,7 +120,7 @@ export function FeedSearch({
           type="text"
           value={draft}
           autoComplete="off"
-          placeholder={picked.length ? 'Search within these tags…' : 'Search titles, descriptions and credits, or add a tag…'}
+          placeholder={picked.length ? 'Search within these tags…' : 'Search titles, credits or tags…'}
           aria-label="Search the library"
           aria-expanded={open && matches.length > 0}
           aria-controls="feed-search-tags"
