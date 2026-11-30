@@ -327,3 +327,27 @@
   flex-wrap: wrap;
   gap: 0.4rem;
 }
+
+/* On touch screens a thumb needs about 44px to hit; a mouse doesn't.
+   The tag-button grows for real; the small chips keep their look and get
+   an invisible, taller hit area instead, so the row of tags doesn't swell. */
+@media (pointer: coarse) {
+  .shell button.tag-button {
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .shell button.tag-more,
+  .tag.medium .tag-name {
+    position: relative;
+  }
+
+  .shell button.tag-more::after,
+  .tag.medium .tag-name::after {
+    content: '';
+    position: absolute;
+    inset: -12px -6px;
+  }
+}

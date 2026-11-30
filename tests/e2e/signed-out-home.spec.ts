@@ -16,7 +16,14 @@ test.describe('the home page, signed out', () => {
     const emptyMessage = page.locator('.submission-status')
     await expect(list.or(emptyMessage).first()).toBeVisible()
 
+    // Signing in waits behind one quiet button, so the page leads with the
+    // library; opening it shows both ways in, and Escape puts it away.
+    await expect(page.getByPlaceholder('you@example.com')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible()
     await expect(page.getByPlaceholder('you@example.com')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByPlaceholder('you@example.com')).toHaveCount(0)
   })
 
   test('offers no way to submit content', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   BrowserRouter,
   Link,
@@ -53,6 +53,52 @@ function EmailSignIn() {
       </button>
       {status === 'error' && <span className="email-error">Something went wrong. Try again.</span>}
     </form>
+  )
+}
+
+// Signed out, the header offers one quiet "Sign in"; the ways to sign in open
+// beneath it, so the page leads with the library rather than the login.
+function SignInMenu() {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    function onPointer(e: MouseEvent) {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div className="signin-menu" ref={ref}>
+      <button
+        type="button"
+        className="quiet"
+        aria-expanded={open}
+        aria-controls="signin-panel"
+        onClick={() => setOpen(!open)}
+      >
+        Sign in
+      </button>
+      {open && (
+        <div className="signin-panel" id="signin-panel">
+          <button type="button" onClick={() => void signInWithGoogle()}>
+            Sign in with Google
+          </button>
+          <span className="signin-divider">or get a link by email</span>
+          <EmailSignIn />
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -210,13 +256,7 @@ function App() {
               </button>
             </>
           ) : (
-            <div className="signin-options">
-              <button type="button" onClick={() => void signInWithGoogle()}>
-                Sign in with Google
-              </button>
-              <span className="signin-divider">or</span>
-              <EmailSignIn />
-            </div>
+            <SignInMenu />
           )}
         </div>
       </header>

@@ -14,10 +14,18 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 8px 14px;
+  min-height: 48px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
+}
+
+.feed-search-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--muted);
 }
 
 /* The whole box lights up, not just the typing area inside it. */

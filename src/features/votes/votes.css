@@ -47,3 +47,13 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+/* On touch screens a thumb needs about 44px to hit; a mouse doesn't. */
+@media (pointer: coarse) {
+  .shell button.vote-btn {
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+}
