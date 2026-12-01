@@ -257,7 +257,7 @@ export function FeedSearch({
                   {s.kind === 'tag' ? (
                     <>
                       <span className={`tag ${s.tag.status}`}>{s.tag.name}</span>
-                      add tag
+                      tag
                     </>
                   ) : (
                     <>
@@ -266,7 +266,8 @@ export function FeedSearch({
                       >
                         {s.profile.display_name}
                       </span>
-                      add profile
+                      {/* Says what it is, not "add": "add profile" read as making one. */}
+                      {s.profile.type === 'entity' ? 'company or show' : 'person'}
                     </>
                   )}
                 </li>

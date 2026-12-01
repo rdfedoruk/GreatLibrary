@@ -80,8 +80,8 @@
   color: var(--text);
 }
 
-/* A picked profile: the credits chip's look (outlined, so it reads as a
-   person rather than a topic), squarer for an entity. */
+/* A profile: the credits chip's look. Filled once approved, outlined while
+   only suggested (as with tags); squarer for an entity. */
 .feed-search-profile {
   display: inline-flex;
   align-items: center;
@@ -91,8 +91,9 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  color: var(--text);
-  border: 1px solid var(--tag-line);
+  color: var(--tag-ink);
+  background: var(--tag);
+  border: 1px solid var(--tag);
 }
 
 .feed-search-profile.entity {
@@ -100,7 +101,9 @@
 }
 
 .feed-search-profile.suggested {
-  font-style: italic;
+  color: var(--tag-line);
+  background: transparent;
+  border-color: var(--tag-line);
 }
 
 /* One click: only what was added to the library recently. The lit one is
