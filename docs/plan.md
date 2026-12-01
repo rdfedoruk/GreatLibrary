@@ -63,6 +63,10 @@ Nothing queued.
 - From popular tags under the search box: "popular" means the approved
   topic tags on the most entries (top 8). Andrew wants to revisit whether
   it should mean the tags people click most; nothing records clicks yet.
+- From searching by profile and by time: the time buttons count from when
+  an entry was added to the library, not published (Andrew may want
+  published later). Profiles are the only new kind of chip; other kinds
+  can be added the same way later.
 - From published dates: nobody can fix a wrong or missing date by hand,
   the feed is still ordered by when entries were added (not published),
   and an entry with no known date shows none.

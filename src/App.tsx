@@ -19,9 +19,15 @@ import {
   CurationPage,
   SubmitForm,
 } from './features/submissions'
-import { LeaderboardsPage, ProfilePage } from './features/profiles'
-import { fetchTags, tagSlug, type Tag, type TagWithUses } from './features/tags'
-import { FeedSearch } from './features/search'
+import { ADDED_WITHIN, type AddedWithin } from './features/submissions'
+import {
+  fetchProfileBySlug,
+  LeaderboardsPage,
+  ProfilePage,
+  type Profile,
+} from './features/profiles'
+import { fetchTags, tagSlug, type TagWithUses } from './features/tags'
+import { FeedSearch, type FeedQuery } from './features/search'
 import { PrivacyPage } from './features/privacy'
 
 function EmailSignIn() {
@@ -119,11 +125,44 @@ function Home({
   const [tags, setTags] = useState<TagWithUses[] | null>(null)
   const [tagsError, setTagsError] = useState<string | null>(null)
 
-  // The search lives in the address — `?tag=itsm&tag=video&q=projectile` —
-  // so a search can be shared and the back button undoes it.
+  // The search lives in the address —
+  // `?tag=itsm&who=jane-doe&q=projectile&added=week` — so a search can be
+  // shared and the back button undoes it.
   const tagSlugs = searchParams.getAll('tag').filter(Boolean)
+  const whoSlugs = searchParams.getAll('who').filter(Boolean)
   const text = searchParams.get('q') ?? ''
-  const searching = tagSlugs.length > 0 || text.trim() !== ''
+  const addedParam = searchParams.get('added')
+  const addedWithin = ADDED_WITHIN.includes(addedParam as AddedWithin)
+    ? (addedParam as AddedWithin)
+    : null
+  const searching =
+    tagSlugs.length > 0 || whoSlugs.length > 0 || text.trim() !== '' || addedWithin !== null
+
+  // Profiles named in the address, looked up by their page name. Undefined
+  // while loading; null for a name that matches no one.
+  const whoKey = whoSlugs.join()
+  const [who, setWho] = useState<{
+    key: string
+    found: (Profile | null)[]
+  } | null>(null)
+  useEffect(() => {
+    if (whoKey === '') return
+    let cancelled = false
+    Promise.all(whoKey.split(',').map(fetchProfileBySlug))
+      .then((found) => {
+        if (!cancelled) setWho({ key: whoKey, found })
+      })
+      .catch(() => {
+        if (!cancelled) setWho({ key: whoKey, found: [] })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [whoKey])
+  const whoReady = whoKey === '' || who?.key === whoKey
+  const pickedProfiles =
+    whoKey === '' || !whoReady ? [] : (who?.found.filter((p): p is Profile => p !== null) ?? [])
+  const unknownWho = whoReady && whoKey !== '' && pickedProfiles.length < whoSlugs.length
 
   // The tags are needed both for the search box's suggestions and to turn
   // the names in the address back into tags. They're fetched again when the
@@ -160,12 +199,16 @@ function Home({
   // so the back button doesn't step back through every pause in typing.
   // Adding or removing a tag is a step back can undo.
   const changeSearch = useCallback(
-    (nextTags: Tag[], nextText: string) => {
+    (query: FeedQuery) => {
       const next = new URLSearchParams()
-      for (const t of nextTags) next.append('tag', tagSlug(t.name))
-      if (nextText.trim()) next.set('q', nextText)
-      const sameTags = next.getAll('tag').join() === searchParams.getAll('tag').join()
-      setSearchParams(next, { replace: sameTags })
+      for (const t of query.tags) next.append('tag', tagSlug(t.name))
+      for (const p of query.profiles) next.append('who', p.slug)
+      if (query.text.trim()) next.set('q', query.text)
+      if (query.addedWithin) next.set('added', query.addedWithin)
+      const sameChoices = ['tag', 'who', 'added'].every(
+        (key) => next.getAll(key).join() === searchParams.getAll(key).join(),
+      )
+      setSearchParams(next, { replace: sameChoices })
     },
     [searchParams, setSearchParams],
   )
@@ -190,12 +233,21 @@ function Home({
         Nothing here — there’s no tag called “{unknown[0]}”.
       </p>
     )
+  } else if (!whoReady) {
+    body = <p className="submission-status">Loading the library…</p>
+  } else if (unknownWho) {
+    body = <p className="submission-status">Nothing here — that profile doesn’t exist.</p>
   } else {
     body = (
       <SubmissionList
         currentUserId={session?.user.id ?? null}
         refreshKey={refreshKey}
-        filter={{ taggedWith: picked.map((t) => t.id), text }}
+        filter={{
+          taggedWith: picked.map((t) => t.id),
+          creditedTo: pickedProfiles.map((p) => p.id),
+          text,
+          addedWithin: addedWithin ?? undefined,
+        }}
         emptyMessage={searching ? 'Nothing matches that search.' : undefined}
         grid
       />
@@ -209,8 +261,7 @@ function Home({
       )}
       <FeedSearch
         allTags={tags?.filter((t) => t.uses > 0) ?? []}
-        picked={picked}
-        text={text}
+        query={{ tags: picked, profiles: pickedProfiles, text, addedWithin }}
         onChange={changeSearch}
       />
       {body}
