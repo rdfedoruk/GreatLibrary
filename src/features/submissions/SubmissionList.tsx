@@ -33,6 +33,8 @@ export function SubmissionList({
     filter?.attributedTo,
     filter?.taggedWith,
     filter?.text,
+    filter?.creditedTo,
+    filter?.addedWithin,
   ])
   const { items, error, loadingMore, moreError, retryMore, sentinel } =
     useScrollPages<SubmissionListItem>(

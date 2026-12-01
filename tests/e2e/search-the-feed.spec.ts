@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
-import { cleanUp, creditProfile, seedProfile, seedSubmission, tagSubmission } from './helpers'
+import {
+  admin,
+  cleanUp,
+  creditProfile,
+  seedProfile,
+  seedSubmission,
+  tagSubmission,
+} from './helpers'
 
 // Covers the feed's search box: tags added to the search narrow the feed to
 // entries carrying all of them, and typed words narrow it further to entries
@@ -21,6 +28,8 @@ test.describe('searching the library', () => {
   const inDescription = `Projectile mentioned only down here ${stamp}`
   // Nothing about it says "Zephyrine" except who it's credited to.
   const credited = `A quiet walkthrough ${stamp}`
+  // Added to the library forty days ago: inside a quarter, outside a month.
+  const older = `An older entry ${stamp}`
 
   test.beforeAll(async () => {
     const submitter = await seedProfile(`Journey Searcher ${stamp}`)
@@ -35,6 +44,13 @@ test.describe('searching the library', () => {
     await tagSubmission(descId, 'ITSM')
     const creditedId = await seedSubmission(submitter, `Fifth ${stamp}`, credited)
     await creditProfile(creditedId, await seedProfile(`Ada Zephyrine ${stamp}`))
+    const olderId = await seedSubmission(submitter, `Sixth ${stamp}`, older)
+    const fortyDaysAgo = new Date(Date.now() - 40 * 24 * 60 * 60 * 1000).toISOString()
+    const { error } = await admin
+      .from('submissions')
+      .update({ created_at: fortyDaysAgo })
+      .eq('id', olderId)
+    if (error) throw error
   })
 
   test.afterAll(cleanUp)
@@ -122,5 +138,42 @@ test.describe('searching the library', () => {
   test('a search with no matches says so', async ({ page }) => {
     await page.goto(`/?q=${stamp}+nothing-has-this-word`)
     await expect(page.getByText('Nothing matches that search.')).toBeVisible()
+  })
+
+  test('pick a profile from the suggestions to see only what it is credited on', async ({ page }) => {
+    await page.goto('/')
+    await box(page).fill(`zephyrine ${stamp}`)
+    await page.getByRole('option', { name: new RegExp(`Ada Zephyrine ${stamp}`) }).click()
+
+    await expect(page).toHaveURL(/\?who=journey-/)
+    const remove = page.getByRole('button', {
+      name: `Remove Ada Zephyrine ${stamp} from the search`,
+    })
+    await expect(remove).toBeVisible()
+    // Picking the profile clears the words typed to find it.
+    await expect(box(page)).toHaveValue('')
+    await expect(page.getByText(credited)).toBeVisible()
+    await expect(page.getByText(hit)).toHaveCount(0)
+
+    await remove.click()
+    await expect(page).not.toHaveURL(/who=/)
+  })
+
+  test('one click narrows to what was added recently', async ({ page }) => {
+    await page.goto(`/?q=${stamp}`)
+    await expect(page.getByText(older)).toBeVisible()
+
+    await page.getByRole('button', { name: 'Past month' }).click()
+    await expect(page).toHaveURL(/added=month/)
+    await expect(page.getByText(hit)).toBeVisible()
+    await expect(page.getByText(older)).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Past quarter' }).click()
+    await expect(page.getByText(older)).toBeVisible()
+
+    // Clicking the lit one again turns it off.
+    await page.getByRole('button', { name: 'Past quarter' }).click()
+    await expect(page).not.toHaveURL(/added=/)
+    await expect(page.getByText(older)).toBeVisible()
   })
 })

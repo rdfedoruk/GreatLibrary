@@ -5,8 +5,9 @@ export { SubmissionPage } from './SubmissionPage'
 export { CurationPage } from './CurationPage'
 export { SubmitForm } from './SubmitForm'
 export { BountiesPage } from './BountiesPage'
-export { fetchSubmissions, fetchSubmission, createSubmission } from './api'
+export { fetchSubmissions, fetchSubmission, createSubmission, ADDED_WITHIN } from './api'
 export type {
+  AddedWithin,
   SubmissionListItem,
   SubmissionTag,
   SubmissionFilter,

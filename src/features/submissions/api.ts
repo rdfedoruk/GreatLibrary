@@ -47,6 +47,22 @@ export interface SubmissionFilter {
   taggedWith?: string[]
   /** Words typed in the search box. Each must appear in the title or description. */
   text?: string
+  /** Profile ids. Narrows the list to submissions credited to every one of them. */
+  creditedTo?: string[]
+  /** Only what was added to the library within this long before now. */
+  addedWithin?: AddedWithin
+}
+
+export const ADDED_WITHIN = ['day', 'week', 'month', 'quarter', 'year'] as const
+export type AddedWithin = (typeof ADDED_WITHIN)[number]
+
+/** The moment a period starts, counting back from `now`. Months are calendar months. */
+export function addedSince(within: AddedWithin, now = new Date()): Date {
+  const since = new Date(now)
+  if (within === 'day') since.setDate(since.getDate() - 1)
+  else if (within === 'week') since.setDate(since.getDate() - 7)
+  else since.setMonth(since.getMonth() - { month: 1, quarter: 3, year: 12 }[within])
+  return since
 }
 
 /**
@@ -371,6 +387,9 @@ export async function fetchSubmissions(
   if (filter.submittedBy) {
     query = query.eq('submitted_by', filter.submittedBy)
   }
+  if (filter.addedWithin) {
+    query = query.gte('created_at', addedSince(filter.addedWithin).toISOString())
+  }
   // Creator and tag both live in a join table, and both are looked up
   // separately rather than as an !inner join filter — a join filter would
   // narrow the creators and tags embedded in each returned row to just the
@@ -385,6 +404,17 @@ export async function fetchSubmissions(
       .eq('profile_id', filter.attributedTo)
     if (attrError) throw new Error(attrError.message)
     ids = rows.map((r) => r.submission_id)
+  }
+
+  // Profiles picked in the search box: entries credited to all of them.
+  for (const profileId of filter.creditedTo ?? []) {
+    const { data: rows, error: creditError } = await supabase
+      .from('submission_attributions')
+      .select('submission_id')
+      .eq('profile_id', profileId)
+    if (creditError) throw new Error(creditError.message)
+    const credited = new Set(rows.map((r) => r.submission_id))
+    ids = ids === null ? [...credited] : ids.filter((id) => credited.has(id))
   }
 
   // One lookup per tag. The matching ids go back to the database as a list,
