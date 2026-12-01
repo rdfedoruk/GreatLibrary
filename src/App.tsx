@@ -243,7 +243,7 @@ function App() {
               The Great Library
             </Link>
           </h1>
-          <p className="tagline">For those seeking trustworthy ServiceNow content</p>
+          <p className="tagline">A ServiceNow feed: Dedicated, Curated, Trustworthy</p>
         </div>
         <div className="account">
           {loading ? null : session ? (
