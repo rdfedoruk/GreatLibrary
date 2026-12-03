@@ -283,9 +283,9 @@ function App() {
     if (pathname !== '/') setSubmitOpen(false)
   }, [pathname])
 
-  // The feed, curation queues and leaderboards spread across the screen; every other
+  // The feed, curation queues, leaderboards and suggestions spread across the screen; every other
   // page stays narrow, because long lines of text are hard to read.
-  const wide = ['/', '/bounties', '/leaderboards'].includes(pathname)
+  const wide = ['/', '/bounties', '/leaderboards', '/suggestions'].includes(pathname)
   return (
     <main className={`shell${wide ? ' shell-wide' : ''}`}>
       <header className="masthead">
