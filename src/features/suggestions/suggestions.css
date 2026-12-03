@@ -1,0 +1,47 @@
+
+.suggestion-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.suggestion-form input {
+  flex: 1;
+}
+
+.suggestion-status {
+  color: var(--muted);
+}
+
+.suggestion-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.suggestion-table th {
+  text-align: left;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.suggestion-table th,
+.suggestion-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.suggestion-table td:first-child {
+  overflow-wrap: anywhere;
+}
+
+.suggestion-table td:not(:first-child) {
+  white-space: nowrap;
+  width: 1%;
+}
+
+.suggestion-state.implemented {
+  color: var(--accent);
+  font-weight: 600;
+}

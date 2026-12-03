@@ -44,6 +44,7 @@ export type Database = {
           description: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           description: string
           name: string
@@ -60,6 +61,7 @@ export type Database = {
           granted_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           capability: string
           granted_at?: string
@@ -88,6 +90,7 @@ export type Database = {
           status: Database["public"]["Enums"]["review_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -129,6 +132,7 @@ export type Database = {
           submission_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           comment_type?: Database["public"]["Enums"]["comment_type"]
@@ -148,6 +152,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "comments_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submission_bounties"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "comments_submission_id_fkey"
             columns: ["submission_id"]
@@ -177,6 +188,7 @@ export type Database = {
           entity_id: string
           person_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entity_id: string
@@ -228,6 +240,7 @@ export type Database = {
           verified: boolean
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -274,6 +287,7 @@ export type Database = {
           status: string
           type: Database["public"]["Enums"]["profile_type"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
@@ -322,6 +336,7 @@ export type Database = {
           status: Database["public"]["Enums"]["review_status"]
           submission_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -361,6 +376,13 @@ export type Database = {
             foreignKeyName: "removal_requests_submission_id_fkey"
             columns: ["submission_id"]
             isOneToOne: false
+            referencedRelation: "submission_bounties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "removal_requests_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
             referencedRelation: "submissions"
             referencedColumns: ["id"]
           },
@@ -372,6 +394,7 @@ export type Database = {
           profile_id: string
           submission_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           profile_id: string
@@ -401,6 +424,13 @@ export type Database = {
             foreignKeyName: "submission_attributions_submission_id_fkey"
             columns: ["submission_id"]
             isOneToOne: false
+            referencedRelation: "submission_bounties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "submission_attributions_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
             referencedRelation: "submissions"
             referencedColumns: ["id"]
           },
@@ -411,6 +441,7 @@ export type Database = {
           submission_id: string
           tag_id: string
         }
+        ComputedFields: never
         Insert: {
           submission_id: string
           tag_id: string
@@ -420,6 +451,13 @@ export type Database = {
           tag_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "submission_tags_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submission_bounties"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "submission_tags_submission_id_fkey"
             columns: ["submission_id"]
@@ -452,6 +490,7 @@ export type Database = {
           updated_on: string | null
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -499,6 +538,46 @@ export type Database = {
           },
         ]
       }
+      suggestions: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          state: string
+          suggested_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          state?: string
+          suggested_by?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          state?: string
+          suggested_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suggestions_suggested_by_fkey"
+            columns: ["suggested_by"]
+            isOneToOne: false
+            referencedRelation: "profile_credit_counts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "suggestions_suggested_by_fkey"
+            columns: ["suggested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tags: {
         Row: {
           created_at: string
@@ -507,6 +586,7 @@ export type Database = {
           status: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -530,6 +610,7 @@ export type Database = {
           user_id: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           submission_id: string
@@ -543,6 +624,13 @@ export type Database = {
           value?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "votes_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submission_bounties"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "votes_submission_id_fkey"
             columns: ["submission_id"]
@@ -577,6 +665,7 @@ export type Database = {
           status: string | null
           type: Database["public"]["Enums"]["profile_type"] | null
         }
+        ComputedFields: never
         Relationships: []
       }
       submission_bounties: {
@@ -588,6 +677,25 @@ export type Database = {
           no_credit: boolean | null
           no_tag: boolean | null
           no_version: boolean | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          id?: string | null
+          no_approved_tag?: never
+          no_approved_version?: never
+          no_credit?: never
+          no_tag?: never
+          no_version?: never
+        }
+        Update: {
+          created_at?: string | null
+          id?: string | null
+          no_approved_tag?: never
+          no_approved_version?: never
+          no_credit?: never
+          no_tag?: never
+          no_version?: never
         }
         Relationships: []
       }

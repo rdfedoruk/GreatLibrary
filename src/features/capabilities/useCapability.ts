@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 
 /** Every capability the database knows about. */
-export type Capability = 'delete_entries'
+export type Capability = 'delete_entries' | 'manage_suggestions'
 
 /**
  * True once the database confirms the signed-in account holds this

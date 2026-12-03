@@ -197,6 +197,19 @@ Named things an account is allowed to do, granted one account at a time (migrati
 | Capability | Lets an account | Held by |
 |---|---|---|
 | `delete_entries` | delete any entry, with its tags, credits, votes and comments | Robert Fedoruk |
+| `manage_suggestions` | change a suggestion's state, and delete suggestions | Robert Fedoruk |
+
+## Suggestions
+
+Ideas for the site itself, from the Suggestions page (migration 22).
+
+### suggestions
+- `body` — the suggestion, 1 to 1000 characters, not blank. Can't be edited.
+- `state` — `considering` (every new one starts here) or `implemented`.
+- `suggested_by` → `profiles.id` — the signed-in account that made it, filled in by the database. Not shown on the page.
+- `created_at` — the page lists newest first.
+
+Anyone can read them. Any signed-in account can add one. Only an account holding `manage_suggestions` can change the state or delete one.
 
 ## Moderation
 

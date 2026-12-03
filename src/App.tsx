@@ -29,6 +29,7 @@ import {
 import { fetchTags, tagSlug, type TagWithUses } from './features/tags'
 import { FeedSearch, type FeedQuery } from './features/search'
 import { PrivacyPage } from './features/privacy'
+import { SuggestionsPage } from './features/suggestions'
 
 function EmailSignIn() {
   const [email, setEmail] = useState('')
@@ -282,9 +283,9 @@ function App() {
     if (pathname !== '/') setSubmitOpen(false)
   }, [pathname])
 
-  // The feed, curation queues and leaderboards spread across the screen; every other
+  // The feed, curation queues, leaderboards and suggestions spread across the screen; every other
   // page stays narrow, because long lines of text are hard to read.
-  const wide = ['/', '/bounties', '/leaderboards'].includes(pathname)
+  const wide = ['/', '/bounties', '/leaderboards', '/suggestions'].includes(pathname)
   return (
     <main className={`shell${wide ? ' shell-wide' : ''}`}>
       <header className="masthead">
@@ -345,6 +346,7 @@ function App() {
         )}
         <NavLink to="/bounties">Curation Bounties</NavLink>
         <NavLink to="/leaderboards">Leaderboards</NavLink>
+        <NavLink to="/suggestions">Suggestions</NavLink>
       </nav>
 
       <Routes>
@@ -385,6 +387,10 @@ function App() {
         />
         <Route path="/leaderboards" element={<LeaderboardsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
+        <Route
+          path="/suggestions"
+          element={<SuggestionsPage currentUserId={session?.user.id ?? null} />}
+        />
       </Routes>
 
       <footer className="site-footer">
