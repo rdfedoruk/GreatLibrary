@@ -70,6 +70,9 @@ Nothing queued.
 - From published dates: nobody can fix a wrong or missing date by hand,
   the feed is still ordered by when entries were added (not published),
   and an entry with no known date shows none.
+- From the Suggestions page: nobody can edit a suggestion once it's made,
+  the page doesn't show who suggested what (only the database does), and
+  there's no voting, sorting or filtering. Newest first.
 
 ## Loose ends
 

@@ -29,6 +29,7 @@ import {
 import { fetchTags, tagSlug, type TagWithUses } from './features/tags'
 import { FeedSearch, type FeedQuery } from './features/search'
 import { PrivacyPage } from './features/privacy'
+import { SuggestionsPage } from './features/suggestions'
 
 function EmailSignIn() {
   const [email, setEmail] = useState('')
@@ -345,6 +346,7 @@ function App() {
         )}
         <NavLink to="/bounties">Curation Bounties</NavLink>
         <NavLink to="/leaderboards">Leaderboards</NavLink>
+        <NavLink to="/suggestions">Suggestions</NavLink>
       </nav>
 
       <Routes>
@@ -385,6 +387,10 @@ function App() {
         />
         <Route path="/leaderboards" element={<LeaderboardsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
+        <Route
+          path="/suggestions"
+          element={<SuggestionsPage currentUserId={session?.user.id ?? null} />}
+        />
       </Routes>
 
       <footer className="site-footer">
