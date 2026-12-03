@@ -211,6 +211,9 @@ Ideas for the site itself, from the Suggestions page (migration 22).
 
 Anyone can read them. Any signed-in account can add one. Only an account holding `manage_suggestions` can change the state or delete one.
 
+### suggestion_votes
+Up or down votes on suggestions, shown as a net score — the same as `votes` on entries (migration 23). One per account per suggestion: `suggestion_id`, `user_id` → `profiles.id`, `value` +1 or -1. Anyone can read them; a signed-in account can cast, change and retract only its own. Deleting a suggestion deletes its votes.
+
 ## Moderation
 
 Manual at launch; communal moderation is the long-term goal, not built yet. New-user submissions and claims both route through the same manual review queue — don't build separate systems per entity type. Submission friction alone (e.g. requiring an account) is *not* sufficient anti-spam — a review queue and/or rate limits for new accounts are the intended real hedges, not yet built.

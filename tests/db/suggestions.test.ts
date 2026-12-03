@@ -97,4 +97,44 @@ describe('suggestions', () => {
     expect((await row(id))?.state).toBe('considering')
     await admin.from('suggestions').delete().eq('id', id)
   })
+
+  it('lets a signed-in account cast, change and retract its own vote, one per suggestion', async () => {
+    const alice = castMember('alice')
+    const id = await seed(castMember('bob').profileId)
+    const votes = () => admin.from('suggestion_votes').select('user_id, value').eq('suggestion_id', id)
+
+    const up = await alice.client.from('suggestion_votes').insert({ suggestion_id: id, value: 1 })
+    expect(up.error).toBeNull()
+    expect((await votes()).data).toEqual([{ user_id: alice.profileId, value: 1 }])
+
+    const twice = await alice.client.from('suggestion_votes').insert({ suggestion_id: id, value: 1 })
+    expect(twice.error).not.toBeNull()
+
+    await alice.client.from('suggestion_votes').update({ value: -1 }).eq('suggestion_id', id)
+    expect((await votes()).data).toEqual([{ user_id: alice.profileId, value: -1 }])
+
+    await alice.client.from('suggestion_votes').delete().eq('suggestion_id', id)
+    expect((await votes()).data).toEqual([])
+    await admin.from('suggestions').delete().eq('id', id)
+  })
+
+  it('refuses votes by signed-out visitors, votes in someone else’s name, and touching others’ votes', async () => {
+    const alice = castMember('alice')
+    const bob = castMember('bob')
+    const id = await seed(alice.profileId)
+    await admin.from('suggestion_votes').insert({ suggestion_id: id, user_id: bob.profileId, value: 1 })
+
+    const anon = await anonClient().from('suggestion_votes').insert({ suggestion_id: id, value: 1 })
+    expect(anon.error).not.toBeNull()
+    const forged = await alice.client
+      .from('suggestion_votes')
+      .insert({ suggestion_id: id, user_id: bob.profileId, value: -1 })
+    expect(forged.error).not.toBeNull()
+
+    await alice.client.from('suggestion_votes').update({ value: -1 }).eq('user_id', bob.profileId)
+    await alice.client.from('suggestion_votes').delete().eq('user_id', bob.profileId)
+    const left = await admin.from('suggestion_votes').select('value').eq('suggestion_id', id)
+    expect(left.data).toEqual([{ value: 1 }])
+    await admin.from('suggestions').delete().eq('id', id)
+  })
 })

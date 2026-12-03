@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { VoteControl } from '../votes'
+import { setVote, VoteControl } from '../votes'
 import { SubmissionTags } from '../tags'
 import { CreditsSection } from './CreditsSection'
 import type { ProfileRef, SubmissionListItem, SubmissionTag } from './api'
@@ -110,7 +110,7 @@ export function SubmissionCard({
           actions={
             <>
               <VoteControl
-                submissionId={item.id}
+                save={(userId, value) => setVote(item.id, userId, value)}
                 initialScore={item.score}
                 initialUserVote={item.userVote}
                 currentUserId={currentUserId}

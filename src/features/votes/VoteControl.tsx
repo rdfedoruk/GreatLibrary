@@ -1,16 +1,17 @@
 import { useState } from 'react'
-import { setVote, type VoteValue } from './api'
+import type { VoteValue } from './api'
 import './votes.css'
 
 interface VoteControlProps {
-  submissionId: string
+  /** Saves the signed-in account's vote; null retracts it. */
+  save: (userId: string, value: VoteValue | null) => Promise<void>
   initialScore: number
   initialUserVote: VoteValue | null
   currentUserId: string | null
 }
 
 export function VoteControl({
-  submissionId,
+  save,
   initialScore,
   initialUserVote,
   currentUserId,
@@ -33,7 +34,7 @@ export function VoteControl({
     setScore(prevScore + ((nextVote ?? 0) - (prevVote ?? 0)))
     setBusy(true)
 
-    setVote(submissionId, currentUserId, nextVote)
+    save(currentUserId, nextVote)
       .catch(() => {
         setUserVote(prevVote)
         setScore(prevScore)

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useCapability } from '../capabilities'
+import { VoteControl } from '../votes'
 import {
   addSuggestion,
   deleteSuggestion,
   fetchSuggestions,
   setSuggestionState,
+  setSuggestionVote,
   STATE_LABELS,
   type Suggestion,
   type SuggestionState,
@@ -21,13 +23,13 @@ export function SuggestionsPage({ currentUserId }: { currentUserId: string | nul
   // Reloaded after every change, so the list always shows what the
   // database actually holds.
   const load = useCallback(() => {
-    fetchSuggestions()
+    fetchSuggestions(currentUserId)
       .then((rows) => {
         setSuggestions(rows)
         setError(null)
       })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)))
-  }, [])
+  }, [currentUserId])
   useEffect(load, [load])
 
   async function act(action: () => Promise<void>) {
@@ -82,6 +84,7 @@ export function SuggestionsPage({ currentUserId }: { currentUserId: string | nul
         <table className="suggestion-table">
           <thead>
             <tr>
+              <th>Votes</th>
               <th>Suggestion</th>
               <th>State</th>
               {canManage && <th aria-label="Actions" />}
@@ -90,7 +93,15 @@ export function SuggestionsPage({ currentUserId }: { currentUserId: string | nul
           <tbody>
             {suggestions.map((s) => (
               <tr key={s.id}>
-                <td>{s.body}</td>
+                <td>
+                  <VoteControl
+                    save={(userId, value) => setSuggestionVote(s.id, userId, value)}
+                    initialScore={s.score}
+                    initialUserVote={s.userVote}
+                    currentUserId={currentUserId}
+                  />
+                </td>
+                <td className="suggestion-body">{s.body}</td>
                 <td>
                   {canManage ? (
                     <select
