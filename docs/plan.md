@@ -76,6 +76,12 @@ Nothing queued.
 
 ## Loose ends
 
+- Get back to a dedicated test database for trying things locally. The
+  site on this machine (`npm run dev`) uses the live database, so a
+  feature that needs a database change can't be tried by hand until that
+  change is on the live site. The automated tests already use the test
+  database.
+
 - `docs/data-model.md` still describes claiming as a working plan.
 
 - The claims pages are gone from the site, but the claims tables are still
