@@ -8,6 +8,15 @@ test.describe('suggestions', () => {
   test.describe.configure({ mode: 'serial' })
   const idea = `Journey suggestion ${crypto.randomUUID()}`
 
+  const savedVotes = async () => {
+    const { data } = await admin
+      .from('suggestions')
+      .select('suggestion_votes ( value )')
+      .eq('body', idea)
+      .single()
+    return data?.suggestion_votes
+  }
+
   test.afterAll(async () => {
     await admin.from('suggestions').delete().eq('body', idea)
     await cleanUp()
@@ -28,9 +37,23 @@ test.describe('suggestions', () => {
     await expect(row.getByRole('combobox')).toHaveCount(0)
     await expect(row.getByRole('button', { name: /Delete/ })).toHaveCount(0)
 
+    // Voting: up, then clicking up again takes it back.
+    await row.getByRole('button', { name: 'Upvote' }).click()
+    await expect(row.getByTitle('Net votes')).toHaveText('1')
+    await expect.poll(savedVotes).toEqual([{ value: 1 }])
+    await row.getByRole('button', { name: 'Downvote' }).click()
+    await expect(row.getByTitle('Net votes')).toHaveText('-1')
+    await row.getByRole('button', { name: 'Downvote' }).click()
+    await expect(row.getByTitle('Net votes')).toHaveText('0')
+    await row.getByRole('button', { name: 'Upvote' }).click()
+    await expect(row.getByTitle('Net votes')).toHaveText('1')
+    await expect.poll(savedVotes).toEqual([{ value: 1 }])
+
     await signOut(page)
     await page.goto('/suggestions')
-    await expect(page.getByRole('row', { name: new RegExp(idea) })).toBeVisible()
+    const seen = page.getByRole('row', { name: new RegExp(idea) })
+    await expect(seen).toContainText('1 vote')
+    await expect(seen.getByRole('button', { name: 'Upvote' })).toHaveCount(0)
     await expect(page.getByText('Sign in to make a suggestion.')).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Your suggestion' })).toHaveCount(0)
   })

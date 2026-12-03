@@ -32,11 +32,11 @@
   vertical-align: top;
 }
 
-.suggestion-table td:first-child {
+.suggestion-table td.suggestion-body {
   overflow-wrap: anywhere;
 }
 
-.suggestion-table td:not(:first-child) {
+.suggestion-table td:not(.suggestion-body) {
   white-space: nowrap;
   width: 1%;
 }

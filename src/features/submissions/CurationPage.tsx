@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useCapability } from '../capabilities'
 import { CommentThread } from '../comments'
 import { TagSections } from '../tags'
-import { VoteControl } from '../votes'
+import { setVote, VoteControl } from '../votes'
 import { CreditsSection } from './CreditsSection'
 import {
   deleteSubmission,
@@ -282,7 +282,7 @@ function EntryHeader({
 
         <div className="entry-actions">
           <VoteControl
-            submissionId={item.id}
+            save={(userId, value) => setVote(item.id, userId, value)}
             initialScore={item.score}
             initialUserVote={item.userVote}
             currentUserId={currentUserId}
