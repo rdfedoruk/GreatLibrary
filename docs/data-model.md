@@ -18,7 +18,7 @@ Claiming — attaching an account to a profile that already exists — is set as
 Every public page: people and entities, with or without an account.
 
 - `id`
-- `display_name` — the public name. Can't be blank. Decided 2026-12-20 and arriving with migration `20261220000024`: it can never contain an email address; someone who signs up by email link is "Member" until they give a name; and an account changes its own name with `rename_own_profile`, the only thing it can change on its profile.
+- `display_name` — the public name. Can't be blank. It can never contain an email address, and someone who signs up by email link is "Member" until they give a name (migration `20261220000024`). An account changes its own name with `rename_own_profile`, the only thing it can change on its profile.
 - `slug` — unique, readable URL label (`robert-fedoruk`, then `-2`, `-3` on collision). Generated from the display name and follows it when the name changes; the old address is not forwarded. The permanent identity is `id`.
 - `type` — enum: `person` / `entity`. Entities are drawn differently, and can never have an account. Any signed-in account can switch a *suggested* profile between person and entity (`set_suggested_profile_type`, migration `20261117000016`); an approved profile's type is a hand edit.
 - `linked_user_id` → Supabase `auth.users.id`, nullable. The account this profile belongs to, set at sign-up. Empty for a profile with no account, and always for entities. One account has at most one profile.

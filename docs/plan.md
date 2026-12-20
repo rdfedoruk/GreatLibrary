@@ -25,6 +25,10 @@ The only place work is tracked. Finished lines get deleted, not ticked.
   Robert only.
 - **All ContentTagger entries come across with their tags intact.** The
   two tag lists are lined up first, then merged.
+- **Email-link sign-ups (2026-12-20).** A new account is asked for a public
+  name after first sign-in. Until then it is "Member". Email addresses never
+  appear in a name or a web address; old addresses built from emails are not
+  forwarded.
 
 ## Building now, in order
 
@@ -36,8 +40,6 @@ Nothing queued.
   ranking by relevance (results stay newest first). Search does a plain
   "contains" check on titles, descriptions and credited names; past many thousands of
   entries it will need a proper search index.
-- Fixing the public name of people who sign up by email link (it is
-  their email address).
 - From the entry-page mockup, for later: roles on credits (Publisher,
   Host), curation flags (Possibly outdated, Wrong info, Deprecated),
   the "Recent curation" history, the "5 of 7 complete" / "Still needed"
@@ -76,10 +78,6 @@ Nothing queued.
 
 ## Loose ends
 
-- `docs/data-model.md` still describes claiming as a working plan.
-
 - The claims pages are gone from the site, but the claims tables are still
   in the live database. Remove them when the database is reworked for
   tagging.
-- The test database keeps every row the tests ever made (302 entries so
-  far, 190 of them from a rehearsal of the ContentTagger import). Clear it out and make the tests tidy up after themselves.
