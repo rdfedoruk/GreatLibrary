@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import { config } from 'dotenv'
-import type { Cast, CastName } from '../cast'
+import { removeProfiles, type Cast, type CastName } from '../cast'
 
 config({ path: '.env.test', quiet: true })
 
@@ -229,19 +229,23 @@ export async function cleanUp(): Promise<void> {
   if (submissions.length > 0) {
     // An entry submitted through the form has a thumbnail image stored for
     // it; that goes too, or the test project fills up with pictures.
-    const { data } = await admin
+    const { data, error } = await admin
       .from('submissions')
       .select('thumbnail_path')
       .in('id', submissions)
       .not('thumbnail_path', 'is', null)
-    const images = (data ?? []).map((row) => row.thumbnail_path as string)
-    if (images.length > 0) await admin.storage.from('thumbnails').remove(images)
-    await admin.from('submissions').delete().in('id', submissions)
+    if (error) throw error
+    const images = data.map((row) => row.thumbnail_path as string)
+    if (images.length > 0) {
+      const removed = await admin.storage.from('thumbnails').remove(images)
+      if (removed.error) throw removed.error
+    }
+    const gone = await admin.from('submissions').delete().in('id', submissions)
+    if (gone.error) throw gone.error
   }
-  if (profiles.length > 0) {
-    await admin.from('profiles').delete().in('id', profiles)
-  }
+  await removeProfiles(admin, profiles)
   for (const id of users) {
-    await admin.auth.admin.deleteUser(id)
+    const { error } = await admin.auth.admin.deleteUser(id)
+    if (error) throw error
   }
 }

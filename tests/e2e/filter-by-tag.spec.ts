@@ -130,6 +130,8 @@ test.describe('filtering the library by tag', () => {
     await page.getByLabel('Attributions').fill(description)
     await page.getByRole('option', { name: /Suggest new profile/ }).click()
     await page.getByRole('button', { name: 'Submit', exact: true }).click()
+    // Submitting visits the link and draws its thumbnail, which can be slow.
+    await expect(page.locator('.submit-form')).toHaveCount(0, { timeout: 20000 })
     await trackSubmissionAt(url)
 
     await expect(page).toHaveURL(/\/$/)

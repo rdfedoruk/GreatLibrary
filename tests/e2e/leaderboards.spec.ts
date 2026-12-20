@@ -4,7 +4,7 @@ import { admin, cleanUp, creditProfile, seedProfile, seedSubmission } from './he
 // Leaderboards: who is credited on the most entries, people and entities
 // listed apart. Anyone can see them, signed in or not.
 
-/** One more than the most entries any profile of this type is credited on. */
+/** One more than the most entries any profile of this type is credited on, and at least two. */
 async function topCount(type: 'person' | 'entity'): Promise<number> {
   const { data, error } = await admin
     .from('profiles')
@@ -14,7 +14,7 @@ async function topCount(type: 'person' | 'entity'): Promise<number> {
   const counts = (data as { submission_attributions: { count: number }[] }[]).map(
     (r) => r.submission_attributions[0]?.count ?? 0,
   )
-  return Math.max(0, ...counts) + 1
+  return Math.max(1, ...counts) + 1
 }
 
 test.describe('leaderboards', () => {
@@ -65,6 +65,26 @@ test.describe('leaderboards', () => {
       .single()
     if (error) throw error
 
+    // Twenty-four more topic tags, on one entry each, so the list is full
+    // whatever else is in the test project.
+    const owner = await seedProfile(`Tag Leader ${stamp}`)
+    const { data: others, error: othersError } = await admin
+      .from('tags')
+      .insert(
+        Array.from({ length: 24 }, (_, i) => ({
+          name: `Quieter Tag ${i} ${stamp}`,
+          type: 'general',
+          status: 'approved',
+        })),
+      )
+      .select('id')
+    if (othersError) throw othersError
+    const quiet = await seedSubmission(owner, `Quieter entry ${stamp}`)
+    const { error: linkError } = await admin
+      .from('submission_tags')
+      .insert(others.map((t) => ({ submission_id: quiet, tag_id: t.id })))
+    if (linkError) throw linkError
+
     // One more use than the busiest topic tag already has.
     const { data: uses } = await admin
       .from('tags')
@@ -77,7 +97,6 @@ test.describe('leaderboards', () => {
           (r) => r.submission_tags[0]?.count ?? 0,
         ),
       ) + 1
-    const owner = await seedProfile(`Tag Leader ${stamp}`)
     for (let i = 0; i < count; i++) {
       const id = await seedSubmission(owner, `Tag leaderboard entry ${stamp} ${i}`)
       await admin.from('submission_tags').insert({ submission_id: id, tag_id: tag.id })
@@ -100,7 +119,7 @@ test.describe('leaderboards', () => {
       await first.getByRole('link', { name }).click()
       await expect(page).toHaveURL(/\/\?tag=busiest-tag-/)
     } finally {
-      await admin.from('tags').delete().eq('id', tag.id)
+      await admin.from('tags').delete().in('id', [tag.id, ...others.map((t) => t.id)])
     }
   })
 })

@@ -63,18 +63,37 @@ export async function createCast(
   return cast
 }
 
-/** Removes the cast and everything they made. Runs once, after every test. */
-export async function deleteCast(admin: SupabaseClient, cast: Cast): Promise<void> {
-  const profiles = Object.values(cast).map((m) => m.profileId)
-  const { data: entries } = await admin
+/**
+ * Removes pages and the entries they submitted, images included. Order matters:
+ * a page can't be deleted while an entry or comment still names it.
+ */
+export async function removeProfiles(admin: SupabaseClient, profiles: string[]): Promise<void> {
+  if (profiles.length === 0) return
+  const { data: entries, error } = await admin
     .from('submissions')
     .select('id, thumbnail_path')
     .in('submitted_by', profiles)
-  const images = (entries ?? []).flatMap((e) => (e.thumbnail_path ? [e.thumbnail_path] : []))
-  if (images.length > 0) await admin.storage.from('thumbnails').remove(images)
-  await admin.from('submissions').delete().in('submitted_by', profiles)
-  await admin.from('comments').delete().in('user_id', profiles)
-  const gone = await admin.from('profiles').delete().in('id', profiles)
-  if (gone.error) console.error(`Could not remove the test cast's profiles: ${gone.error.message}`)
-  for (const m of Object.values(cast)) await admin.auth.admin.deleteUser(m.userId)
+  if (error) throw error
+  const images = entries.flatMap((e) => (e.thumbnail_path ? [e.thumbnail_path] : []))
+  if (images.length > 0) {
+    const removed = await admin.storage.from('thumbnails').remove(images)
+    if (removed.error) throw removed.error
+  }
+  for (const [table, column] of [
+    ['submissions', 'submitted_by'],
+    ['comments', 'user_id'],
+    ['profiles', 'id'],
+  ]) {
+    const gone = await admin.from(table).delete().in(column, profiles)
+    if (gone.error) throw gone.error
+  }
+}
+
+/** Removes the cast and everything they made. Runs once, after every test. */
+export async function deleteCast(admin: SupabaseClient, cast: Cast): Promise<void> {
+  await removeProfiles(admin, Object.values(cast).map((m) => m.profileId))
+  for (const m of Object.values(cast)) {
+    const { error } = await admin.auth.admin.deleteUser(m.userId)
+    if (error) throw error
+  }
 }

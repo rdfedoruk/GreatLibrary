@@ -6,6 +6,7 @@ import {
   deleteTestUsers,
   seedEntity,
   seedSubmission,
+  trackProfile,
 } from './helpers'
 
 // Rules under test, from migration 3 (submitters attribute their own
@@ -92,6 +93,7 @@ describe('creating pages for people who have not signed in', () => {
     })
 
     expect(error).toBeNull()
+    trackProfile(data!.id)
     expect(data?.display_name).toBe(name)
     expect(data?.type).toBe('person')
     expect(data?.linked_user_id).toBeNull()
@@ -111,6 +113,8 @@ describe('creating pages for people who have not signed in', () => {
 
     expect(first.error).toBeNull()
     expect(second.error).toBeNull()
+    trackProfile(first.data!.id)
+    trackProfile(second.data!.id)
     expect(second.data?.slug).not.toBe(first.data?.slug)
   })
 
