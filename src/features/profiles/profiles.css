@@ -30,6 +30,41 @@
   font-weight: 600;
 }
 
+.name-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.name-form input {
+  flex: 1 1 200px;
+  max-width: 360px;
+}
+
+.name-form-error {
+  flex-basis: 100%;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.name-prompt {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.name-prompt h2 {
+  font-size: 18px;
+}
+
+.name-prompt p,
+.profile-rename p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 6px 0 12px;
+}
+
 .profile-section h3 {
   margin: 28px 0 10px;
   font-size: 15px;

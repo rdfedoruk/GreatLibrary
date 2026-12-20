@@ -121,6 +121,29 @@ export async function signInFresh(
   return { userId: created.user.id, profileId: profile.id, displayName }
 }
 
+/**
+ * Signs up the way an emailed link does: the test project makes the link, and
+ * following it is swapped for the session it would have given. No name is ever
+ * supplied, which is the point.
+ */
+export async function signUpByEmailLink(
+  page: Page,
+): Promise<{ email: string; userId: string; profileId: string }> {
+  const email = `link-${crypto.randomUUID()}@example.com`
+  const { data: link, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email })
+  if (error) throw error
+  madeUsers.push(link.user.id)
+  madeProfiles.push(link.user.id) // the sign-up trigger gives both the same id
+
+  const { data, error: verifyError } = await createClient(url!, publishableKey!, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  }).auth.verifyOtp({ type: 'email', token_hash: link.properties.hashed_token })
+  if (verifyError) throw verifyError
+
+  await storeSession(page, data.session)
+  return { email, userId: link.user.id, profileId: link.user.id }
+}
+
 /** Signs the browser back out for the "what a visitor sees" half of a journey. */
 export async function signOut(page: Page): Promise<void> {
   await page.addInitScript(() => window.localStorage.clear())
