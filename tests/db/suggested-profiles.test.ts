@@ -7,6 +7,7 @@ import {
   deleteTestUsers,
   seedEntity,
   seedSubmission,
+  trackProfile,
   type TestUser,
 } from './helpers'
 
@@ -22,6 +23,7 @@ async function suggest(member: TestUser, name = unique('Suggested Person')) {
     p_display_name: name,
   })
   if (error) throw error
+  trackProfile(data!.id)
   return data!.id as string
 }
 

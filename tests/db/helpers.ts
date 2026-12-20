@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { config } from 'dotenv'
 import { inject } from 'vitest'
-import type { CastName } from '../cast'
+import { removeProfiles, type CastName } from '../cast'
 
 config({ path: '.env.test', quiet: true })
 
@@ -47,6 +47,7 @@ export type TestUser = {
 }
 
 const createdUserIds: string[] = []
+const createdProfileIds: string[] = []
 const castClients = new Map<CastName, TestUser>()
 
 /**
@@ -102,14 +103,26 @@ export async function createTestUser(displayName = 'Test Member'): Promise<TestU
     .eq('linked_user_id', userId)
     .single()
   if (profileError) throw profileError
+  trackProfile(profile.id)
 
   return { userId, profileId: profile.id, email, client }
 }
 
-/** Deletes every user this run created; profiles and their rows cascade. */
+/** Registers a page a test made through the app's own rules, so it goes too. */
+export function trackProfile(id: string): void {
+  createdProfileIds.push(id)
+}
+
+/**
+ * Deletes every account and page this file created, and their entries. A page
+ * outlives its login, so deleting the account alone would leave it behind.
+ * Entries made by the shared cast go when the cast does, at the end of the run.
+ */
 export async function deleteTestUsers(): Promise<void> {
+  await removeProfiles(admin, createdProfileIds.splice(0))
   for (const id of createdUserIds.splice(0)) {
-    await admin.auth.admin.deleteUser(id)
+    const { error } = await admin.auth.admin.deleteUser(id)
+    if (error) throw error
   }
 }
 
@@ -126,6 +139,7 @@ export async function seedEntity(displayName = 'A Company'): Promise<string> {
     .select('id')
     .single()
   if (error) throw error
+  trackProfile(data.id)
   return data.id
 }
 

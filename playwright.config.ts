@@ -26,6 +26,10 @@ const port = process.env.E2E_PORT ?? '5174'
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
+  // One browser per two processor cores is the default, and twelve at once
+  // drowned the connection to the test database: pages stuck on "Loading…",
+  // and cleanup failing. Four is also quicker overall.
+  workers: 4,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: 'list',

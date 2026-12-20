@@ -1,7 +1,18 @@
 import { expect, test } from '@playwright/test'
+import { cleanUp, seedProfile, seedSubmission, tagSubmission } from './helpers'
 
 // Covers the signed-out lines of view-the-submission-list and submit-a-link.
 test.describe('the home page, signed out', () => {
+  // An entry of its own, so these don't depend on what else is in the library.
+  const entry = `A signed-out look ${crypto.randomUUID().slice(0, 8)}`
+
+  test.beforeAll(async () => {
+    const id = await seedSubmission(await seedProfile('Journey Host'), entry)
+    await tagSubmission(id, 'ITSM')
+  })
+
+  test.afterAll(cleanUp)
+
   test('shows the library and offers a way to sign in', async ({ page }) => {
     await page.goto('/')
 
@@ -30,10 +41,9 @@ test.describe('the home page, signed out', () => {
   test('shows each entry’s votes as text, not buttons', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByText('Loading the library…')).toHaveCount(0, { timeout: 15000 })
-    const cards = page.locator('.submission-card')
-    test.skip((await cards.count()) === 0, 'the library has no entries')
+    const card = page.locator('.submission-card').filter({ hasText: entry })
 
-    await expect(cards.first().getByText(/^-?\d+ votes?$/)).toBeVisible()
+    await expect(card.getByText(/^-?\d+ votes?$/)).toBeVisible()
     await expect(page.getByRole('button', { name: 'Upvote' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Downvote' })).toHaveCount(0)
   })
@@ -70,10 +80,8 @@ test.describe('the home page, signed out', () => {
     await page.goto('/')
     await expect(page.getByText('Loading the library…')).toHaveCount(0, { timeout: 15000 })
 
-    const discuss = page.getByRole('link', { name: /^Discuss \(\d+\)$/ })
-    test.skip((await discuss.count()) === 0, 'the library has no entries to open')
-
-    await discuss.first().click()
+    const card = page.locator('.submission-card').filter({ hasText: entry })
+    await card.getByRole('link', { name: /^Discuss \(\d+\)$/ }).click()
 
     await expect(page).toHaveURL(/\/submission\/[0-9a-f-]+$/)
     await expect(page.getByRole('heading', { name: /^Discussion/ })).toBeVisible()
