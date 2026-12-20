@@ -17,6 +17,29 @@ in `.env`, which is gitignored — see `.env.example` for what belongs there.
 Vercel builds a preview for every pushed branch and rebuilds production
 only when something lands on `main`.
 
+## Which site uses which database
+
+| Where | Database |
+|---|---|
+| Live site (Vercel Production, `main`) | GreatLibrary |
+| Vercel previews (every other branch) | GreatLibraryTesting |
+| `npm run dev` on this machine | GreatLibraryTesting |
+| `npm test` | GreatLibraryTesting |
+
+- **Vercel:** `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are
+  set twice, once for Production and once for Preview. A preview bakes
+  them in when it is built, so previews built before 2026-12-16 still
+  point at production. Every preview needs a Vercel sign-in to view.
+- **This machine:** `.env.development.local` (gitignored) holds the test
+  values, and `npm run dev` reads it ahead of `.env`. Delete it to point
+  `npm run dev` back at production. `.env` still holds the production
+  values the deploy commands below use.
+- **Sign-in on the test database** accepts emailed links only (Google is
+  off there), from `http://localhost:5173` and from preview addresses
+  (`https://great-library-*-great-library.vercel.app`).
+- A branch with a migration needs it pushed to the test database before
+  its preview works.
+
 ## Order matters: schema first, then code
 
 Push the migration to production **before** merging the code that needs
@@ -113,9 +136,3 @@ contains the new code:
 ```
 curl -s https://greatlibrary.theduke.digital | grep -o '/assets/index-[A-Za-z0-9_-]*\.js'
 ```
-
-## Previews use the production database
-
-A Vercel preview reads and writes the real Supabase project. Anything
-posted while testing a preview is real data that appears on the live site
-once the code merges. Delete test rows afterwards.
