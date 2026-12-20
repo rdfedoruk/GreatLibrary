@@ -10,6 +10,17 @@ export type ProfileType = Database['public']['Enums']['profile_type']
  */
 export type ProfileStatus = 'suggested' | 'approved'
 
+/** What an account is called until its owner gives a name. */
+export const UNNAMED = 'Member'
+
+/** The database's rules on names, in words fit to show. */
+function nameError(error: { message: string }): Error {
+  if (error.message.includes('display_name_not_an_email')) {
+    return new Error('A name can’t contain an email address, because names are public.')
+  }
+  return new Error(error.message)
+}
+
 export interface Profile {
   id: string
   display_name: string
@@ -98,7 +109,7 @@ export async function createUnclaimedProfile(
     p_display_name: displayName,
   })
 
-  if (error) throw new Error(error.message)
+  if (error) throw nameError(error)
   return {
     id: data.id,
     display_name: data.display_name,
@@ -212,7 +223,16 @@ export async function renameSuggestedProfile(
     p_id: id,
     p_display_name: displayName,
   })
-  if (error) throw new Error(error.message)
+  if (error) throw nameError(error)
+}
+
+/** Changes the signed-in account's own name. Returns its new web address. */
+export async function renameOwnProfile(displayName: string): Promise<string> {
+  const { data, error } = await supabase.rpc('rename_own_profile', {
+    p_display_name: displayName,
+  })
+  if (error) throw nameError(error)
+  return data
 }
 
 export interface LeaderboardRow {

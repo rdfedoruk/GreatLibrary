@@ -26,6 +26,71 @@ describe('profiles', () => {
     expect(data?.linked_user_id).toBe(member.userId)
   })
 
+  it('names an account with no name, or an email for a name, Member', async () => {
+    for (const metadata of [{}, { full_name: '  ' }, { full_name: 'someone@example.com' }]) {
+      const email = `nameless-${crypto.randomUUID()}@example.com`
+      const { data: created, error } = await admin.auth.admin.createUser({
+        email,
+        email_confirm: true,
+        user_metadata: metadata,
+      })
+      if (error) throw error
+      try {
+        const { data } = await admin
+          .from('profiles')
+          .select('display_name, slug')
+          .eq('id', created.user.id)
+          .single()
+        expect(data?.display_name).toBe('Member')
+        expect(data?.slug).toMatch(/^member-[0-9a-f]{8}$/)
+      } finally {
+        await admin.from('profiles').delete().eq('id', created.user.id)
+        await admin.auth.admin.deleteUser(created.user.id)
+      }
+    }
+  })
+
+  it('lets an account change its own name, moving its address, and nothing else', async () => {
+    const member = await createTestUser('Before Renaming')
+    const name = `After Renaming ${crypto.randomUUID().slice(0, 8)}`
+    const row = async () =>
+      (await admin.from('profiles').select('display_name, slug').eq('id', member.profileId).single())
+        .data
+
+    const renamed = await member.client.rpc('rename_own_profile', { p_display_name: ` ${name} ` })
+    expect(renamed.error).toBeNull()
+    expect(renamed.data).toMatch(/^after-renaming-/)
+    expect(await row()).toEqual({ display_name: name, slug: renamed.data })
+
+    // Only capitals changed: same address.
+    const louder = await member.client.rpc('rename_own_profile', {
+      p_display_name: name.toUpperCase(),
+    })
+    expect(louder.data).toBe(renamed.data)
+
+    const direct = await member.client
+      .from('profiles')
+      .update({ slug: 'someone-example-com' })
+      .eq('id', member.profileId)
+    expect(direct.error).not.toBeNull()
+    expect((await row())?.slug).toBe(renamed.data)
+  })
+
+  it('refuses a blank name, an email address as a name, or a visitor renaming', async () => {
+    const member = castMember('alice')
+    for (const name of ['  ', 'me@example.com', 'Me (me@example.com)']) {
+      const { error } = await member.client.rpc('rename_own_profile', { p_display_name: name })
+      expect(error?.code, name).toBe('23514')
+    }
+    const credited = await member.client.rpc('create_unclaimed_profile', {
+      p_display_name: 'author@example.com',
+    })
+    expect(credited.error?.code).toBe('23514')
+
+    const visitor = await anonClient().rpc('rename_own_profile', { p_display_name: 'Nobody' })
+    expect(visitor.error).not.toBeNull()
+  })
+
   it('refuses to give an entity a login', async () => {
     const member = castMember('alice')
 

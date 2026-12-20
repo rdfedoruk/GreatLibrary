@@ -776,6 +776,7 @@ export type Database = {
         Args: { p_from: string; p_into: string }
         Returns: undefined
       }
+      rename_own_profile: { Args: { p_display_name: string }; Returns: string }
       rename_suggested_profile: {
         Args: { p_display_name: string; p_id: string }
         Returns: undefined
@@ -788,6 +789,7 @@ export type Database = {
         Returns: undefined
       }
       slugify: { Args: { input: string }; Returns: string }
+      unnamed_profile_slug: { Args: never; Returns: string }
     }
     Enums: {
       comment_type: "comment" | "suggestion" | "critique"

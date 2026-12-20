@@ -23,7 +23,10 @@ import { ADDED_WITHIN, type AddedWithin } from './features/submissions'
 import {
   fetchProfileBySlug,
   LeaderboardsPage,
+  NamePrompt,
   ProfilePage,
+  UNNAMED,
+  useOwnProfile,
   type Profile,
 } from './features/profiles'
 import { fetchTags, tagSlug, type TagWithUses } from './features/tags'
@@ -272,6 +275,9 @@ function Home({
 
 function App() {
   const { session, loading } = useSession()
+  const { profile: ownProfile, reload: reloadOwnProfile } = useOwnProfile(
+    session?.user.id ?? null,
+  )
   const [refreshKey, setRefreshKey] = useState(0)
   // The button is in the nav, the form on the feed; opening it from another
   // page goes to the feed first.
@@ -300,9 +306,15 @@ function App() {
         <div className="account">
           {loading ? null : session ? (
             <>
-              <span className="account-name">
-                {session.user.user_metadata.full_name ?? session.user.email}
-              </span>
+              {ownProfile && (
+                <Link
+                  className="account-name"
+                  to={`/profile/${ownProfile.slug}`}
+                  title="Your profile"
+                >
+                  {ownProfile.display_name}
+                </Link>
+              )}
               <button type="button" className="quiet" onClick={() => void signOut()}>
                 Sign out
               </button>
@@ -349,6 +361,20 @@ function App() {
         <NavLink to="/suggestions">Suggestions</NavLink>
       </nav>
 
+      {session && ownProfile?.display_name === UNNAMED && (
+        <NamePrompt
+          onSaved={(slug) => {
+            reloadOwnProfile()
+            // Entries already on screen carry the old name.
+            setRefreshKey((k) => k + 1)
+            // The page for "Member" has moved.
+            if (pathname === `/profile/${ownProfile.slug}`) {
+              navigate(`/profile/${slug}`, { replace: true })
+            }
+          }}
+        />
+      )}
+
       <Routes>
         <Route
           path="/"
@@ -383,7 +409,13 @@ function App() {
         <Route path="/tags" element={<Navigate to="/bounties#tags" replace />} />
         <Route
           path="/profile/:slug"
-          element={<ProfilePage currentUserId={session?.user.id ?? null} />}
+          element={
+            <ProfilePage
+              currentUserId={session?.user.id ?? null}
+              ownProfileId={session ? (ownProfile?.id ?? null) : null}
+              onRenamed={reloadOwnProfile}
+            />
+          }
         />
         <Route path="/leaderboards" element={<LeaderboardsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
