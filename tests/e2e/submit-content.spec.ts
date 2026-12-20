@@ -53,7 +53,8 @@ test.describe('submitting content', () => {
     await expect(form.locator('.tag.suggested', { hasText: newTag })).toBeVisible()
 
     await page.getByRole('button', { name: 'Submit', exact: true }).click()
-    await expect(form).toHaveCount(0)
+    // Submitting visits the link and draws its thumbnail, which can be slow.
+    await expect(form).toHaveCount(0, { timeout: 20000 })
 
     const card = page.locator('.submission-card').filter({ hasText: newcomer })
     await expect(card).toBeVisible()
@@ -94,7 +95,8 @@ test.describe('submitting content', () => {
     await expect(chooser).toHaveCount(0)
 
     await page.getByRole('button', { name: 'Submit', exact: true }).click()
-    await expect(form).toHaveCount(0)
+    // Submitting visits the link and draws its thumbnail, which can be slow.
+    await expect(form).toHaveCount(0, { timeout: 20000 })
     await trackSubmissionAt(url)
     const { data } = await admin
       .from('submissions')
